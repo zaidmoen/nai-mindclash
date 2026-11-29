@@ -50,8 +50,8 @@ svg { flex-shrink: 0; }
 .brand-sidebar { min-width: 0; position: sticky; top: 28px; padding-top: 16px; }
 .brand-header { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 0 12px; }
 .society-brand { display: inline-flex; align-items: center; width: 224px; flex-shrink: 1; padding: 0; border: 0; background: transparent; box-shadow: none; border-radius: 0; }
-/* Neutralize the source crop's navy backdrop before blending the logo. */
-.society-brand img { display: block; width: 100%; height: auto; max-height: 112px; object-fit: contain; object-position: center; border: 0; background: transparent; box-shadow: none; border-radius: 0; filter: none; mix-blend-mode: normal; }
+/* Transparent official logo; brighten its purple/blue colors for the dark header. */
+.society-brand img { display: block; width: 100%; height: auto; max-height: 112px; object-fit: contain; object-position: center; border: 0; background: transparent; box-shadow: none; border-radius: 0; filter: brightness(1.9) saturate(.85); mix-blend-mode: normal; }
 .competition-label { flex-shrink: 0; padding-left: 0; border-left: 0; color: #eee5ff; font-size: .68rem; line-height: 1.9; letter-spacing: .28em; }
 .event-identity { position: relative; margin: 33px 0 0; padding: 0 12px; }
 .event-identity::before { content: ''; position: absolute; right: 12px; top: 46px; width: 80%; height: 102px; border-radius: 50%; border-top: 2px solid #9e61ff; border-right: 3px solid #8395ff; transform: rotate(-21deg); box-shadow: 3px -4px 12px #7a4fea55; pointer-events: none; }

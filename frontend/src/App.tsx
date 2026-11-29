@@ -52,7 +52,7 @@ function BrandSidebar() {
   return <aside className="brand-sidebar" aria-label="About NAI MINDCLASH">
     <div className="brand-header">
       <a className="society-brand" href="#registration" aria-label="Najah AI Society - team registration">
-        <img src="/assets/nai-logo.png" alt="NAI - Najah AI Society" />
+        <img src="/assets/nai-logo-transparent.png" width="1873" height="840" alt="NAI - Najah AI Society" />
       </a>
       <span className="competition-label">UNIVERSITY<br />TECHNOLOGY<br />COMPETITION</span>
     </div>
