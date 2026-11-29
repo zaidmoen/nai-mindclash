@@ -231,3 +231,92 @@ class RegistrationTests(APITestCase):
         solo.refresh_from_db()
         self.assertTrue(solo.name_key.startswith(Team.ASSIGNED_PREFIX))
         self.assertEqual(solo.members.count(), 0)
+
+
+    def test_form_team_preserves_four_individuals_and_receipts(self):
+        from django.utils import timezone
+        from .services.organizer import OrganizerInput, OrganizerPermissions, execute_command
+        solos = []
+        for index in range(4):
+            payload = deepcopy(self.payload)
+            payload.update(team_size=1, team_name="", members=[])
+            payload["leader"]["student_id"] = str(90000000 + index)
+            self.assertEqual(self.client.post(self.url, payload, format="json").status_code, 201)
+            solos.append(Member.objects.get(student_id=payload["leader"]["student_id"]).team)
+        first = solos[0].members.get()
+        first.paid_at = timezone.now()
+        first.paid_by = "cashier"
+        first.save(update_fields=["paid_at", "paid_by"])
+        original_ids = [item.registration_id for item in solos]
+        permissions = OrganizerPermissions(True, True, True, True)
+        result = execute_command(OrganizerInput(
+            action="form_team", team=str(solos[0].pk),
+            individuals=tuple(str(item.pk) for item in solos[1:]),
+            name="New Assembly", consent=True,
+        ), permissions, "organizer")
+        team = Team.objects.get(pk=result.team_id)
+        self.assertEqual(team.members.count(), 4)
+        self.assertEqual(team.members.filter(is_leader=True).get().pk, first.pk)
+        self.assertEqual(team.members.get(pk=first.pk).paid_by, "cashier")
+        self.assertEqual(team.members.get(pk=first.pk).paid_at, first.paid_at)
+        self.assertEqual(Team.objects.filter(registration_id__in=original_ids, name_key__startswith=Team.ASSIGNED_PREFIX).count(), 4)
+        self.assertEqual(Member.objects.count(), 4)
+
+    def test_payment_is_idempotent_and_permission_checked(self):
+        from django.core.exceptions import PermissionDenied
+        from .services.organizer import OrganizerInput, OrganizerPermissions, execute_command
+        self.assertEqual(self.client.post(self.url, self.payload, format="json").status_code, 201)
+        team = Team.objects.get()
+        command = OrganizerInput(action="pay_team", team=str(team.pk))
+        with self.assertRaises(PermissionDenied):
+            execute_command(command, OrganizerPermissions(True, False, False, False), "unauthorized")
+        self.assertFalse(team.members.filter(paid_at__isnull=False).exists())
+        permissions = OrganizerPermissions(True, True, True, True)
+        execute_command(command, permissions, "first")
+        original = list(team.members.order_by("pk").values_list("paid_at", "paid_by"))
+        execute_command(command, permissions, "second")
+        self.assertEqual(list(team.members.order_by("pk").values_list("paid_at", "paid_by")), original)
+
+    def test_assignment_rejects_duplicate_sources_without_mutating(self):
+        from .domain import RuleViolation
+        from .services.organizer import OrganizerInput, OrganizerPermissions, execute_command
+        payload = deepcopy(self.payload)
+        payload.update(team_size=1, team_name="", members=[])
+        self.assertEqual(self.client.post(self.url, payload, format="json").status_code, 201)
+        solo = Team.objects.get()
+        with self.assertRaises(RuleViolation):
+            execute_command(OrganizerInput(action="form_team", team=str(solo.pk),
+                individuals=(str(solo.pk), str(solo.pk), str(solo.pk)),
+                consent=True, name="Invalid Assembly"),
+                OrganizerPermissions(True, True, True, True), "organizer")
+        solo.refresh_from_db()
+        self.assertTrue(solo.is_individual)
+        self.assertEqual(solo.members.count(), 1)
+        self.assertEqual(Team.objects.count(), 1)
+
+
+from django.test import SimpleTestCase
+from .domain import RuleViolation, clean_text, normalize_phone, validate_team_name, validate_registration
+
+
+class DomainPolicyTests(SimpleTestCase):
+    def test_normalization_without_database(self):
+        self.assertEqual(clean_text("  Alpha   Team "), "Alpha Team")
+        self.assertEqual(normalize_phone("059 123 4567"), "+970591234567")
+        self.assertEqual(normalize_phone("00970 59 123 4567"), "+970591234567")
+        with self.assertRaises(RuleViolation):
+            normalize_phone("123")
+
+    def test_reserved_names_rejected(self):
+        for prefix in (Team.SOLO_PREFIX, Team.ASSIGNED_PREFIX):
+            with self.assertRaises(RuleViolation):
+                validate_team_name(prefix + "test")
+
+    def test_individual_contract_and_duplicate_students(self):
+        draft = {"team_size": 1, "team_name": "", "leader": {"student_id": "123456"},
+                 "members": [], "consent": True, "information_accurate": True}
+        validate_registration(draft)
+        draft.update(team_size=3, team_name="Example", members=[{"student_id": "123456"}, {"student_id": "123457"}])
+        with self.assertRaises(RuleViolation) as captured:
+            validate_registration(draft)
+        self.assertEqual(captured.exception.field, "members")

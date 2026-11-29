@@ -1,14 +1,12 @@
 """Command dispatcher: enforce permissions, lock records, then invoke use cases."""
 from dataclasses import dataclass
-from typing import Callable
+from typing import Callable, Mapping
 
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.shortcuts import get_object_or_404
 
 from ..domain import RuleViolation
 from ..models import Team
-from ..serializers import MemberSerializer
 from . import payments, roster
 
 
@@ -25,6 +23,18 @@ class OrganizerPermissions:
 
 
 @dataclass(frozen=True)
+class OrganizerInput:
+    action: str
+    team: str
+    member: str = ""
+    individual: str = ""
+    individuals: tuple[str, ...] = ()
+    consent: bool = False
+    name: str = ""
+    member_data: Mapping[str, object] | None = None
+
+
+@dataclass(frozen=True)
 class CommandResult:
     team_id: int
     message: str
@@ -36,44 +46,44 @@ def positive_id(value):
     return int(value)
 
 
-def source_ids_for(action, data):
+def source_ids_for(action, data: OrganizerInput):
     if action == "assign_individual":
-        return [positive_id(data.get("individual"))]
+        return [positive_id(data.individual)]
     if action == "form_team":
-        return [positive_id(value) for value in data.getlist("individuals")]
+        return [positive_id(value) for value in data.individuals]
     return []
 
 
 def _pay(team, sources, data, actor):
-    action = data.get("action")
+    action = data.action
     if action == "pay_team":
         payments.confirm_payment(team, actor)
     elif action == "pay_member":
-        payments.confirm_payment(team, actor, positive_id(data.get("member")))
+        payments.confirm_payment(team, actor, positive_id(data.member))
     else:
-        payments.revoke_payment(team, positive_id(data.get("member")))
+        payments.revoke_payment(team, positive_id(data.member))
     return CommandResult(team.pk, "Payment status updated.")
 
 
 def _assign(team, sources, data, actor):
-    target = roster.assign_individual(team, sources[0], consent=data.get("consent") == "on")
+    target = roster.assign_individual(team, sources[0], consent=data.consent)
     return CommandResult(target.pk, "تم استكمال الفريق مع الاحتفاظ ببيانات الدفع.")
 
 
 def _form(team, sources, data, actor):
-    target = roster.form_team([team, *sources], data.get("new_team_name", ""), consent=data.get("consent") == "on")
+    target = roster.form_team([team, *sources], data.name, consent=data.consent)
     return CommandResult(target.pk, "تم استكمال الفريق مع الاحتفاظ ببيانات الدفع.")
 
 
 def _add(team, sources, data, actor):
-    serializer = MemberSerializer(data={key: data.get(key, "") for key in ("full_name", "student_id", "major", "whatsapp")})
-    serializer.is_valid(raise_exception=True)
-    roster.add_member(team, serializer.validated_data, consent=data.get("consent") == "on")
+    if data.member_data is None:
+        raise RuleViolation("Validated member data is required.")
+    roster.add_member(team, data.member_data, consent=data.consent)
     return CommandResult(team.pk, "Fourth member added. Their fee is not yet confirmed.")
 
 
 def _status(team, sources, data, actor):
-    status = {"approve": Team.Status.APPROVED, "reject": Team.Status.REJECTED, "pending": Team.Status.PENDING}[data.get("action")]
+    status = {"approve": Team.Status.APPROVED, "reject": Team.Status.REJECTED, "pending": Team.Status.PENDING}[data.action]
     roster.change_status(team, status)
     return CommandResult(team.pk, "Registration status updated.")
 
@@ -97,15 +107,20 @@ COMMANDS = {
 }
 
 
-@transaction.atomic
-def execute_command(data, permissions, actor):
-    action = data.get("action")
+def authorized_command(action, permissions):
     command = COMMANDS.get(action)
     if command is None:
         raise RuleViolation("Unknown action.")
     if not getattr(permissions, command.permission):
         raise PermissionDenied
-    team_id = positive_id(data.get("team"))
+    return command
+
+
+@transaction.atomic
+def execute_command(data: OrganizerInput, permissions: OrganizerPermissions, actor: str):
+    action = data.action
+    command = authorized_command(action, permissions)
+    team_id = positive_id(data.team)
     source_ids = source_ids_for(action, data)
     if action == "form_team" and len(source_ids) != 3:
         raise RuleViolation("Select three additional individuals.")

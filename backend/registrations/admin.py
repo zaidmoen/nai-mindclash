@@ -14,6 +14,7 @@ from django.urls import path, reverse
 from django.utils.html import format_html
 from rest_framework.exceptions import ValidationError
 
+from .admin_input import organizer_input
 from .dashboard import build_dashboard
 from .domain import RuleViolation, require_complete_roster
 from .exports import registrations_csv
@@ -102,7 +103,7 @@ class TeamAdmin(admin.ModelAdmin):
         if request.method == "POST":
             team_id = request.POST.get("team")
             try:
-                result = execute_command(request.POST, permissions, request.user.get_username())
+                result = execute_command(organizer_input(request.POST, permissions), permissions, request.user.get_username())
                 team_id = result.team_id
                 messages.success(request, result.message)
             except IntegrityError:
