@@ -49,10 +49,10 @@ svg { flex-shrink: 0; }
 .page-shell { position: relative; display: grid; grid-template-columns: minmax(330px, .63fr) minmax(0, 1fr); gap: 32px; width: min(1600px, 100%); margin: 0 auto; padding: 24px 24px 0; align-items: start; }
 .brand-sidebar { min-width: 0; position: sticky; top: 28px; padding-top: 16px; }
 .brand-header { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 0 12px; }
-.society-brand { width: 224px; flex-shrink: 1; }
+.society-brand { display: inline-flex; align-items: center; width: 224px; flex-shrink: 1; padding: 0; border: 0; background: transparent; box-shadow: none; border-radius: 0; }
 /* Neutralize the source crop's navy backdrop before blending the logo. */
-.society-brand img { display: block; width: 100%; height: auto; filter: contrast(1.9); mix-blend-mode: screen; }
-.competition-label { flex-shrink: 0; padding-left: 25px; border-left: 1px solid #ae9acd90; color: #eee5ff; font-size: .68rem; line-height: 1.9; letter-spacing: .28em; }
+.society-brand img { display: block; width: 100%; height: auto; max-height: 112px; object-fit: contain; object-position: center; border: 0; background: transparent; box-shadow: none; border-radius: 0; filter: none; mix-blend-mode: normal; }
+.competition-label { flex-shrink: 0; padding-left: 0; border-left: 0; color: #eee5ff; font-size: .68rem; line-height: 1.9; letter-spacing: .28em; }
 .event-identity { position: relative; margin: 33px 0 0; padding: 0 12px; }
 .event-identity::before { content: ''; position: absolute; right: 12px; top: 46px; width: 80%; height: 102px; border-radius: 50%; border-top: 2px solid #9e61ff; border-right: 3px solid #8395ff; transform: rotate(-21deg); box-shadow: 3px -4px 12px #7a4fea55; pointer-events: none; }
 .event-wordmark { position: relative; margin: 0; font-weight: 900; font-style: italic; letter-spacing: -.04em; font-size: clamp(3rem, 5.3vw, 5.7rem); line-height: .98; }
@@ -189,7 +189,7 @@ svg { flex-shrink: 0; }
   .registration-panel { padding: 21px; }
   .brand-header { gap: 16px; padding: 0; }
   .society-brand { width: 200px; }
-  .competition-label { font-size: .6rem; padding-left: 16px; letter-spacing: .2em; }
+  .competition-label { font-size: .6rem; padding-left: 0; letter-spacing: .2em; }
   .event-badge { display: none; }
   .member-fields { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
   .member-fields .field-control input, .member-fields .field-control select { height: 38px; font-size: .875rem; }
@@ -265,7 +265,7 @@ svg { flex-shrink: 0; }
   .page-shell { padding: 12px 12px 0; }
   .brand-header { padding: 0 6px; }
   .society-brand { width: 157px; }
-  .competition-label { font-size: .5rem; letter-spacing: .17em; padding-left: 14px; }
+  .competition-label { font-size: .5rem; letter-spacing: .17em; padding-left: 0; }
   .registration-panel { padding: 18px 12px 14px; border-radius: 17px; }
   .form-section { padding: 14px 12px; }
   .section-icon-tile { width: 39px; height: 39px; border-radius: 10px; }
