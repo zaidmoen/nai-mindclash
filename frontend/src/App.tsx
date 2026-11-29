@@ -144,10 +144,19 @@ export default function App() {
     setMembers(previous => previous.map((member, i) => i === index ? { ...member, [key]: value } : member))
     clearError(`members.${index}.${key}`)
   }
+  // One source of truth: the selected total includes the leader.
+  const activeMembers = members.slice(0, teamSize - 1)
+  const selectTeamSize = (size: 3 | 4) => {
+    if (size === teamSize) return
+    setTeamSize(size)
+    setErrors(previous => Object.fromEntries(Object.entries(previous).filter(([key]) => !key.startsWith('members') && !key.startsWith('confirmation.') && key !== 'team_size')))
+    setConfirmations([false, false, false])
+    setNotice('')
+  }
   const completion = [
     teamName.trim().length > 0,
     Object.values(leader).every(value => value.trim().length > 0),
-    members.every(member => Object.values(member).every(value => value.trim().length > 0)),
+    activeMembers.every(member => Object.values(member).every(value => value.trim().length > 0)),
     confirmations.every(Boolean),
   ]
 
@@ -174,7 +183,7 @@ export default function App() {
     validatePerson(leader, 'leader')
     if (!leader.academic_year) next['leader.academic_year'] = 'Select your academic year.'
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(leader.email.trim())) next['leader.email'] = 'Enter a valid email address.'
-    members.forEach((member, index) => validatePerson(member, `members.${index}`))
+    activeMembers.forEach((member, index) => validatePerson(member, `members.${index}`))
     confirmations.forEach((checked, index) => { if (!checked) next[`confirmation.${index}`] = 'Please confirm before registering.' })
     return next
   }
@@ -205,7 +214,7 @@ export default function App() {
         body: JSON.stringify({
           team_name: teamName.trim(), team_size: teamSize,
           leader: { ...leader, full_name: leader.full_name.trim(), student_id: leader.student_id.trim(), email: leader.email.trim(), academic_year: Number(leader.academic_year), whatsapp: normalizePhone(leader.whatsapp) },
-          members: members.map(member => ({ ...member, full_name: member.full_name.trim(), student_id: member.student_id.trim(), whatsapp: normalizePhone(member.whatsapp) })),
+          members: activeMembers.map(member => ({ ...member, full_name: member.full_name.trim(), student_id: member.student_id.trim(), whatsapp: normalizePhone(member.whatsapp) })),
           consent: confirmations[0] && confirmations[2], information_accurate: confirmations[1],
         }),
       })
@@ -299,7 +308,7 @@ export default function App() {
               <div className="form-timeline">
                 <div onFocusCapture={() => setActiveSection(1)}><Section number={1} title="Team Information" description="Basic details about your team." icon={Layers3} active={activeSection === 1} complete={completion[0]}>
                   <div className="team-info-grid"><Field id="team_name" label="Team Name" icon={UsersRound} error={errors.team_name}><input id="team_name" name="team_name" value={teamName} onChange={event => { setTeamName(event.target.value); clearError('team_name') }} placeholder="e.g. CodeStorm" maxLength={80} required aria-invalid={Boolean(errors.team_name)} aria-describedby={errors.team_name ? 'team_name-error' : undefined} autoComplete="off" dir="auto" /></Field>
-                    <div className="team-size"><span className="field-label">Number of Team Members</span><div className="roster-choice" role="group" aria-label="Current team size">{([4, 3] as const).map(size => <button type="button" key={size} aria-pressed={teamSize === size} onClick={() => { setTeamSize(size); setMembers(previous => Array.from({length: size - 1}, (_, i) => previous[i] ?? emptyPerson())); setErrors({}); setConfirmations([false, false, false]); }}><strong>{size} members</strong><small>{size === 4 ? 'Complete team' : 'Need one teammate'}</small></button>)}</div><span className="field-hint">Every competing team must have 4 members. We can help complete a team of 3.</span></div>
+                    <div className="team-size"><span className="field-label">Number of Team Members</span><div className="roster-choice" role="radiogroup" aria-label="Current team size">{([4, 3] as const).map(size => <label className="roster-option" key={size}><input type="radio" name="team_size" value={size} checked={teamSize === size} onChange={() => selectTeamSize(size)} /><span className="roster-option-copy"><strong>{size} members</strong><small>{size === 4 ? 'Complete team' : 'Need one teammate'}</small></span></label>)}</div><span className="field-hint">Every competing team must have 4 members. We can help complete a team of 3.</span></div>
                   </div>
                 </Section></div>
 
@@ -314,8 +323,8 @@ export default function App() {
                   </div>
                 </Section></div>
 
-                <div onFocusCapture={() => setActiveSection(3)}><Section number={3} title="Team Members" description="Meet the minds behind your team." icon={UsersRound} active={activeSection === 3} complete={completion[2]} className="members-section">
-                  <div className="members-list">{members.map((member, index) => <div className="member-row" key={index} role="group" aria-label={`Member ${index + 2}`}>
+                <div onFocusCapture={() => setActiveSection(3)}><Section number={3} title="Team Members" description={`${teamSize - 1} teammates + 1 team leader = ${teamSize} registered members.`} icon={UsersRound} active={activeSection === 3} complete={completion[2]} className="members-section">
+                  <div className="members-list" id="team-members-list">{activeMembers.map((member, index) => <div className="member-row" key={index} role="group" aria-label={`Member ${index + 2}`}>
                     <div className="member-badge"><UserRound size={21} strokeWidth={1.5} /><span>Member {index + 2}</span></div>
                     <div className="member-fields">
                       {renderPersonField(`members.${index}`, member, 'full_name', 'Full Name', UserRound, 'Full name', value => updateMember(index, 'full_name', value))}

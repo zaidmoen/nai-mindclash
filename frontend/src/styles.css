@@ -289,3 +289,10 @@ svg { flex-shrink: 0; }
   .success-state { padding: 30px 0 45px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+/* Native radio controls keep the roster selection keyboard and touch accessible. */
+.roster-choice .roster-option{display:flex;align-items:center;gap:9px;min-height:48px;border:1px solid #75538e;border-radius:8px;padding:9px 12px;color:#e9ddf5;background:#1d142b;text-align:left;cursor:pointer;position:relative;touch-action:manipulation}
+.roster-choice .roster-option:has(input:checked){border-color:#c58eff;background:linear-gradient(120deg,#66339488,#3d215b70);box-shadow:inset 0 1px 0 #d7aeff25}
+.roster-choice .roster-option input[type=radio]{appearance:auto;position:static;opacity:1;width:16px;height:16px;margin:0;flex:0 0 16px;accent-color:#b984ff;cursor:pointer}
+.roster-choice .roster-option:focus-within{outline:2px solid #c58eff;outline-offset:2px}
+.roster-option-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
