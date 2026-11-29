@@ -50,13 +50,20 @@ TEMPLATES = [{
 }]
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
-DATABASES = {"default": dj_database_url.config(
-    default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-    conn_max_age=0 if os.getenv("VERCEL") else (60 if os.getenv("DATABASE_URL") else 0),
+# Preview deployments must use independent credentials, never production data.
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+IS_PREVIEW = os.getenv("VERCEL_ENV") == "preview"
+if IS_PREVIEW:
+    DATABASE_URL = os.getenv("MINDCLASH_PREVIEW_DATABASE_URL", "")
+    if not DATABASE_URL or "wctxbcckujwrkexxetaj" in DATABASE_URL or DATABASE_URL == os.getenv("DATABASE_URL"):
+        raise ImproperlyConfigured("Preview requires a separate non-production MINDCLASH_PREVIEW_DATABASE_URL.")
+DATABASES = {"default": dj_database_url.parse(
+    DATABASE_URL or f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+    conn_max_age=0 if os.getenv("VERCEL") else (60 if DATABASE_URL else 0),
 )}
 if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
     import re
-    schema = os.getenv("DATABASE_SCHEMA", "")
+    schema = os.getenv("MINDCLASH_PREVIEW_DATABASE_SCHEMA", "mindclash") if IS_PREVIEW else os.getenv("DATABASE_SCHEMA", "")
     options = DATABASES["default"].setdefault("OPTIONS", {})
     options.setdefault("sslmode", "require")
     if schema:

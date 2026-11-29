@@ -3,10 +3,12 @@ import uuid
 from django.db import models
 from django.db.models import Q
 
+from . import domain
+
 class Team(models.Model):
     # Reserved internal keys identify individual registrations and their assignment history.
-    SOLO_PREFIX = '__mc_solo__:'
-    ASSIGNED_PREFIX = '__mc_assigned__:'
+    SOLO_PREFIX = domain.SOLO_PREFIX
+    ASSIGNED_PREFIX = domain.ASSIGNED_PREFIX
 
     @property
     def is_individual(self):
