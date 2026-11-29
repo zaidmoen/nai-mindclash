@@ -39,15 +39,15 @@ function Field({ id, label, icon: Icon, error, children }: {
   </div>
 }
 
-function Section({ number, title, description, icon: Icon, active, complete, children, className = '' }: {
+function Section({ number, title, description, icon: Icon, active, complete, children, className = '', displayNumber = number, totalSteps = 4 }: {
   number: number; title: string; description: string; icon: LucideIcon;
-  active: boolean; complete: boolean; children: ReactNode; className?: string
+  active: boolean; complete: boolean; children: ReactNode; className?: string; displayNumber?: number; totalSteps?: number
 }) {
   const t = useTranslation()
   return <section id={`registration-section-${number}`} className={`form-section ${active ? 'is-active' : ''} ${complete ? 'is-complete' : ''} ${className}`} aria-labelledby={`section-${number}`}>
     <div className="section-heading"><span className="section-icon-tile"><Icon className="section-icon" size={27} strokeWidth={1.5} aria-hidden="true" /></span>
       <div><h2 id={`section-${number}`}>{t(title)}</h2><p>{t(description)}</p></div>
-      <span className={`section-status${complete ? ' section-status--filled' : ''}`}>{complete ? <><Check size={13} aria-hidden="true" />{t("Filled")}</> : t(`Step ${number} of 4`)}</span>
+      <span className={`section-status${complete ? ' section-status--filled' : ''}`}>{complete ? <><Check size={13} aria-hidden="true" />{t("Filled")}</> : t(`Step ${displayNumber} of ${totalSteps}`)}</span>
     </div>
     {children}
   </section>
@@ -309,7 +309,7 @@ export default function App() {
             <div className="event-badge"><CalendarDays size={22} strokeWidth={1.5} aria-hidden="true" /><div><strong>NAI MINDCLASH</strong><span>{t("University Tech Competition")}</span></div></div>
           </header>
           <nav className={`progress${teamSize === 1 ? " progress--individual" : ""}`} aria-label={t("Registration sections")}>
-            {['Team Information', 'Team Leader', 'Team Members', 'Final Confirmation'].map((label, index) => teamSize === 1 && index === 2 ? null : <button type="button" key={label} className={`progress-step ${index + 1 === activeSection ? 'is-current' : ''} ${completion[index] ? 'is-filled' : ''}`} aria-label={`${t(label)}${completion[index] ? ` — ${t("Filled")}` : ""}`} aria-current={index + 1 === activeSection ? 'step' : undefined} onClick={() => navigateToSection(index + 1)}><span className="progress-node">{completion[index] ? <Check size={16} /> : index + 1}</span><span className="progress-name">{t(teamSize === 1 && index === 1 ? "Your Information" : label)}</span></button>)}
+            {['Team Information', 'Team Leader', 'Team Members', 'Final Confirmation'].map((label, index) => teamSize === 1 && index === 2 ? null : <button type="button" key={label} className={`progress-step ${index + 1 === activeSection ? 'is-current' : ''} ${completion[index] ? 'is-filled' : ''}`} aria-label={`${t(label)}${completion[index] ? ` — ${t("Filled")}` : ""}`} aria-current={index + 1 === activeSection ? 'step' : undefined} onClick={() => navigateToSection(index + 1)}><span className="progress-node">{completion[index] ? <Check size={16} /> : teamSize === 1 && index === 3 ? 3 : index + 1}</span><span className="progress-name">{t(teamSize === 1 && index === 0 ? "Registration type" : teamSize === 1 && index === 1 ? "Your Information" : label)}</span></button>)}
           </nav>
 
           {(configError || closed || notice) && <div className="notice" role="alert"><CircleAlert size={19} /><div>{configError ? <><p>{t("We couldn’t connect to registration. Check your connection and try again.")}</p><button type="button" className="text-button" onClick={() => setConfigAttempt(previous => previous + 1)}><RotateCcw size={14} />{t("Reconnect")}</button></> : <p>{t(closed ? 'Registration is currently closed. Please follow Najah AI Society for updates.' : notice)}</p>}</div></div>}
@@ -317,13 +317,13 @@ export default function App() {
           <form ref={formRef} onSubmit={submit} noValidate>
             <fieldset className="registration-fields" disabled={submitting}>
               <div className="form-timeline">
-                <div onFocusCapture={() => setActiveSection(1)}><Section number={1} title="Team Information" description="Basic details about your team." icon={Layers3} active={activeSection === 1} complete={completion[0]}>
+                <div onFocusCapture={() => setActiveSection(1)}><Section number={1} totalSteps={teamSize === 1 ? 3 : 4} title={teamSize === 1 ? "Registration type" : "Team Information"} description={teamSize === 1 ? "Choose how you want to participate." : "Basic details about your team."} icon={Layers3} active={activeSection === 1} complete={completion[0]}>
                   <div className={`team-info-grid${teamSize === 1 ? " team-info-grid--individual" : ""}`}>{teamSize !== 1 && <Field id="team_name" label="Team Name" icon={UsersRound} error={errors.team_name}><input id="team_name" name="team_name" value={teamName} onChange={event => { setTeamName(event.target.value); clearError('team_name') }} placeholder={t("e.g. CodeStorm")} maxLength={80} required aria-invalid={Boolean(errors.team_name)} aria-describedby={errors.team_name ? 'team_name-error' : undefined} autoComplete="off" dir="auto" /></Field>}
                     <div className="team-size"><span className="field-label">{t("Number of Team Members")}</span><div className="roster-choice" role="radiogroup" aria-label={t("Current team size")}>{(config?.individual_registration ? [4, 3, 1] as const : [4, 3] as const).map(size => <label className="roster-option" key={size}><input type="radio" name="team_size" value={size} checked={teamSize === size} onChange={() => selectTeamSize(size)} /><span className="roster-option-copy"><strong>{t(size === 1 ? "Register individually" : `${size} members`)}</strong><small>{t(size === 1 ? 'Find me a team' : size === 4 ? 'Complete team' : 'Need one teammate')}</small></span></label>)}</div><span className="field-hint">{t(teamSize === 1 ? "Register on your own. Our organizers will help you join a four-person team." : "Every competing team must have 4 members. We can help complete a team of 3.")}</span></div>
                   </div>
                 </Section></div>
 
-                <div onFocusCapture={() => setActiveSection(2)}><Section number={2} title={teamSize === 1 ? "Your Information" : "Team Leader Information"} description={teamSize === 1 ? "Enter your own contact and university details." : "Your team’s main point of contact. Lead the way."} icon={Crown} active={activeSection === 2} complete={completion[1]}>
+                <div onFocusCapture={() => setActiveSection(2)}><Section number={2} totalSteps={teamSize === 1 ? 3 : 4} title={teamSize === 1 ? "Your Information" : "Team Leader Information"} description={teamSize === 1 ? "Enter your own contact and university details." : "Your team’s main point of contact. Lead the way."} icon={Crown} active={activeSection === 2} complete={completion[1]}>
                   <div className="leader-grid">
                     {renderPersonField('leader', leader, 'full_name', 'Full Name', UserRound, 'Enter your full name', value => updateLeader('full_name', value))}
                     {renderPersonField('leader', leader, 'student_id', 'Student ID', IdCard, 'e.g. 12428015', value => updateLeader('student_id', value))}
@@ -347,7 +347,7 @@ export default function App() {
                   <div className="roster-note"><Info size={14} /><span>{t(teamSize === 3 ? 'One seat is open. NAI organizers will help find your fourth teammate.' : 'Your team has all four members, including the leader.')}</span></div>
                 </Section></div>}
 
-                <div onFocusCapture={() => setActiveSection(4)}><Section number={4} title="Final Confirmation" description="One last check before the challenge begins." icon={ShieldCheck} active={activeSection === 4} complete={completion[3]}>
+                <div onFocusCapture={() => setActiveSection(4)}><Section number={4} displayNumber={teamSize === 1 ? 3 : 4} totalSteps={teamSize === 1 ? 3 : 4} title="Final Confirmation" description="One last check before the challenge begins." icon={ShieldCheck} active={activeSection === 4} complete={completion[3]}>
                   <div className="confirmations">{[
                     teamSize === 1 ? 'I agree to participate in NAI MINDCLASH and allow the organizers to use my information to arrange a team and contact me.' : 'All listed team members agree to participate in NAI MINDCLASH and to the collection and use of their details for event organization.',
                     'I confirm that all submitted information is accurate and complete.',

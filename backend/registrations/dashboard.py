@@ -14,7 +14,7 @@ def build_dashboard(request, stats):
     days = int(raw_days) if raw_days in {"7", "14", "30"} else 7
     today = timezone.localdate()
     start = today - timedelta(days=days - 1)
-    # Count all original registrations, not the teams assembled by organizers.
+    # Count registration records over time, including organizer-created teams.
     daily = dict(Team.objects.filter(created_at__date__gte=start, created_at__date__lte=today)
                  .annotate(day=TruncDate("created_at")).values("day")
                  .annotate(total=Count("pk")).order_by("day").values_list("day", "total"))

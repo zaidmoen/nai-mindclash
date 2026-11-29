@@ -1,6 +1,8 @@
 import { createContext, useContext } from 'react'
 export type Language = 'en' | 'ar'
 const arabic: Record<string,string> = {
+  "Registration type": "نوع التسجيل",
+  "Choose how you want to participate.": "اختر طريقة مشاركتك في المسابقة.",
   "Register individually": "التسجيل الفردي",
   "Find me a team": "ساعدوني في إيجاد فريق",
   "Your Information": "معلوماتك الشخصية",
@@ -134,7 +136,7 @@ export function translate(lang: Language, value: string): string {
   if(lang === 'en' || !value) return value
   if(arabic[value]) return arabic[value]
   let m = value.match(/^Use (\d+) characters or fewer\.$/); if(m) return `استخدم ${m[1]} حرفاً أو أقل.`
-  m = value.match(/^Step (\d+) of 4$/); if(m) return `الخطوة ${m[1]} من 4`
+  m = value.match(/^Step (\d+) of (\d+)$/); if(m) return `الخطوة ${m[1]} من ${m[2]}`
   m = value.match(/^Member (\d+)$/); if(m) return `العضو ${m[1]}`
   m = value.match(/^(\d+) members$/); if(m) return `${m[1]} أعضاء`
   m = value.match(/^Year (\d+)$/); if(m) return `السنة ${m[1]}`
