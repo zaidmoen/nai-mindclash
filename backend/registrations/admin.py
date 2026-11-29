@@ -137,7 +137,9 @@ class TeamAdmin(admin.ModelAdmin):
                 messages.error(request, "This student is already registered.")
             except (ValueError, TypeError) as error:
                 messages.error(request, str(error))
-            return redirect(reverse("admin:mindclash_operations") + "?team=" + str(team_id))
+            from urllib.parse import urlencode
+            params = {"team": team_id} if team_id and str(team_id).isdigit() else {}
+            return redirect(reverse("admin:mindclash_operations") + ("?" + urlencode(params) if params else ""))
         if request.method != "GET":
             from django.http import HttpResponseNotAllowed
             return HttpResponseNotAllowed(["GET", "POST"])
@@ -149,6 +151,7 @@ class TeamAdmin(admin.ModelAdmin):
             "missing": all_teams.filter(total_members=3).exclude(status=Team.Status.REJECTED).count(),
             "complete": all_teams.filter(total_members=4).count(),
             "paid": Member.objects.filter(paid_at__isnull=False).count(),
+            "unpaid": Member.objects.filter(paid_at__isnull=True).count(),
             "fully_paid": all_teams.filter(total_members=4, paid_count=4).count(),
             "ready": all_teams.filter(total_members=4, paid_count=4, status=Team.Status.APPROVED).count(),
         }
@@ -160,6 +163,10 @@ class TeamAdmin(admin.ModelAdmin):
         mode = request.GET.get("filter", "")
         if mode == "missing":
             teams = teams.filter(total_members=3).exclude(status=Team.Status.REJECTED)
+        elif mode == "complete":
+            teams = teams.filter(total_members=4)
+        elif mode == "paid":
+            teams = teams.filter(total_members=4, paid_count=4)
         elif mode == "unpaid":
             teams = teams.filter(paid_count__lt=models.F("total_members"))
         elif mode == "pending":
@@ -169,11 +176,17 @@ class TeamAdmin(admin.ModelAdmin):
         selected = request.GET.get("team")
         if selected and selected.isdigit():
             teams = teams.filter(pk=selected)
+        if request.GET.get("export") == "csv":
+            if not self.has_export_permission(request):
+                raise PermissionDenied
+            return self.export_csv(request, teams)
         page = Paginator(teams.prefetch_related("members"), 25).get_page(request.GET.get("page"))
         context = {**self.admin_site.each_context(request), "title": "MINDCLASH Operations", "opts": self.model._meta,
                    "stats": stats, "page": page, "query": query, "mode": mode, "selected": selected or "",
-                   "can_pay": can_pay, "can_team": can_team, "can_add": can_add}
-        return TemplateResponse(request, "admin/registrations/operations.html", context)
+                   "can_pay": can_pay, "can_team": can_team, "can_add": can_add, "can_export": self.has_export_permission(request)}
+        response = TemplateResponse(request, "admin/registrations/operations.html", context)
+        response["Cache-Control"] = "no-store, private"
+        return response
 
     @admin.action(description="Reject selected registrations", permissions=["change"])
     def reject(self, request, queryset):

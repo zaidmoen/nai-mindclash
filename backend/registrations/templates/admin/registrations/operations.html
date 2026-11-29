@@ -1,34 +1,51 @@
-{% extends "admin/base_site.html" %}
-{% block extrastyle %}{{ block.super }}
-<style>
-.mc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}.mc-stat,.mc-team{background:var(--body-bg);border:1px solid var(--hairline-color);border-radius:12px;padding:16px}.mc-stat strong{display:block;font-size:28px;color:var(--body-fg)}.mc-stat span{color:var(--body-quiet-color)}.mc-team{margin:14px 0}.mc-head,.mc-actions,.mc-filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.mc-head{justify-content:space-between}.mc-actions form,.mc-filters{margin:0}.mc-table{overflow-x:auto}.mc-table table{width:100%;margin:12px 0}.mc-table td{vertical-align:middle}.mc-tag{display:inline-block;padding:5px 10px;border-radius:20px;background:#5c367d;color:white}.mc-good{background:#17674b}.mc-warn{background:#925c16}.mc-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.mc-form input:not([type=checkbox]){width:100%;box-sizing:border-box}.mc-form label{display:block}.mc-form .consent{grid-column:1/-1}.mc-page{display:flex;gap:14px;margin:20px 0}.mc-muted{color:var(--body-quiet-color)}.mc-team h2{margin:0;font-size:20px}.mc-actions button,.mc-table button,.mc-form button,.mc-filters button{cursor:pointer}.mc-code{overflow-wrap:anywhere}.mc-filters{margin-bottom:20px}
-</style>{% endblock %}
-{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Home</a> › <a href="{% url 'admin:registrations_team_changelist' %}">Teams</a> › Operations</div>{% endblock %}
-{% block content %}
-<p class="mc-muted">Registration, roster completion and manual fee verification. A ready team is approved, has four members and all four fees confirmed.</p>
-<div class="mc-grid">
-<div class="mc-stat"><strong>{{ stats.teams }}</strong><span>Total teams</span></div>
-<div class="mc-stat"><strong>{{ stats.students }}</strong><span>Registered students</span></div>
-<div class="mc-stat"><strong>{{ stats.missing }}</strong><span>Need a fourth member</span></div>
-<div class="mc-stat"><strong>{{ stats.complete }}</strong><span>Full rosters</span></div>
-<div class="mc-stat"><strong>{{ stats.paid }}</strong><span>Students paid</span></div>
-<div class="mc-stat"><strong>{{ stats.fully_paid }}</strong><span>Fully paid teams</span></div>
-<div class="mc-stat"><strong>{{ stats.ready }}</strong><span>Ready to compete</span></div>
-</div>
-<form method="get" class="mc-filters"><input name="q" value="{{ query }}" placeholder="Team, student ID, name or WhatsApp" aria-label="Search registrations">
-<select name="filter" aria-label="Filter teams"><option value="">All teams</option><option value="missing" {% if mode == 'missing' %}selected{% endif %}>Needs fourth member</option><option value="unpaid" {% if mode == 'unpaid' %}selected{% endif %}>Fees outstanding</option><option value="pending" {% if mode == 'pending' %}selected{% endif %}>Pending approval</option><option value="ready" {% if mode == 'ready' %}selected{% endif %}>Ready to compete</option></select><button type="submit">Filter</button><a href="{% url 'admin:mindclash_operations' %}">Reset</a> · <a href="{% url 'admin:registrations_team_changelist' %}">Bulk actions / CSV export</a></form>
-{% for team in page %}
-<section class="mc-team">
-<div class="mc-head"><div><h2>{{ team.name }}</h2><small class="mc-code">{{ team.registration_code }}</small><p class="mc-muted">{{ team.leader_email }} · {{ team.created_at|date:"d M Y H:i" }}</p></div><div><span class="mc-tag {% if team.total_members == 4 %}mc-good{% else %}mc-warn{% endif %}">{{ team.total_members }}/4 members</span> <span class="mc-tag {% if team.paid_count == 4 and team.total_members == 4 %}mc-good{% else %}mc-warn{% endif %}">{{ team.paid_count }}/4 fees</span> <span class="mc-tag">{{ team.get_status_display }}</span></div></div>
-<div class="mc-actions">
-{% if can_pay %}<form method="post">{% csrf_token %}<input type="hidden" name="team" value="{{ team.pk }}"><button name="action" value="pay_team" onclick="return confirm('Confirm payment for every currently registered member?')">Confirm all registered fees</button></form>{% endif %}
-{% if can_team %}<form method="post">{% csrf_token %}<input type="hidden" name="team" value="{{ team.pk }}">{% if team.total_members == 4 %}<button name="action" value="approve">Approve team</button>{% endif %} <button name="action" value="pending">Set pending</button> <button name="action" value="reject" onclick="return confirm('Reject this team?')">Reject</button></form>{% endif %}
-</div>
-<div class="mc-table"><table><thead><tr><th>Student</th><th>ID</th><th>Major</th><th>WhatsApp</th><th>Payment</th><th>Action</th></tr></thead><tbody>
-{% for member in team.members.all %}<tr><td>{{ member.full_name }}{% if member.is_leader %} <small>(Leader)</small>{% endif %}</td><td>{{ member.student_id }}</td><td>{{ member.major }}</td><td><a href="https://wa.me/{{ member.whatsapp|slice:'1:' }}" target="_blank" rel="noopener noreferrer">{{ member.whatsapp }}</a></td><td>{% if member.paid_at %}<span class="mc-tag mc-good">Paid</span><br><small>{{ member.paid_at|date:"d M H:i" }} · {{ member.paid_by }}</small>{% else %}<span class="mc-tag mc-warn">Unpaid</span>{% endif %}</td><td>{% if can_pay %}<form method="post">{% csrf_token %}<input type="hidden" name="team" value="{{ team.pk }}"><input type="hidden" name="member" value="{{ member.pk }}">{% if member.paid_at %}<button name="action" value="unpay_member" onclick="return confirm('Undo payment confirmation?')">Undo</button>{% else %}<button name="action" value="pay_member">Confirm paid</button>{% endif %}</form>{% endif %}</td></tr>{% endfor %}
-</tbody></table></div>
-{% if team.total_members == 3 and team.status != 'rejected' and can_add %}<details><summary>Add fourth teammate</summary><form method="post" class="mc-form">{% csrf_token %}<input type="hidden" name="team" value="{{ team.pk }}"><label>Full name<input name="full_name" maxlength="120" required></label><label>Student ID<input name="student_id" pattern="[0-9]{6,12}" required></label><label>Major<input name="major" maxlength="120" required></label><label>WhatsApp<input name="whatsapp" type="tel" maxlength="40" required></label><label class="consent"><input type="checkbox" name="consent" required> Student agreed to join and share contact details.</label><button name="action" value="add_member">Add member</button></form></details>{% endif %}
+{% load static %}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>إدارة MINDCLASH | NAI</title><link rel="stylesheet" href="{% static 'registrations/operations.css' %}"></head>
+<body>
+<aside class="sidebar">
+<a class="brand" href="{% url 'admin:mindclash_operations' %}"><span class="mark">N<span>AI</span></span><span><b>MINDCLASH</b><small>Najah AI Society</small></span></a>
+<div class="nav-label">مساحة الإدارة</div>
+<nav aria-label="القائمة الرئيسية">
+<a class="{% if not mode %}active{% endif %}" href="{% url 'admin:mindclash_operations' %}"><span>▦</span> نظرة عامة</a>
+<a class="{% if mode == 'complete' %}active{% endif %}" href="?filter=complete"><span>◎</span> الفرق المكتملة</a>
+<a class="{% if mode == 'missing' %}active{% endif %}" href="?filter=missing"><span>＋</span> استكمال الفرق <i>{{ stats.missing }}</i></a>
+<a class="{% if mode == 'unpaid' %}active{% endif %}" href="?filter=unpaid"><span>◈</span> متابعة الرسوم</a>
+<a class="{% if mode == 'ready' %}active{% endif %}" href="?filter=ready"><span>✓</span> الفرق الجاهزة</a>
+<a href="{% url 'admin:registrations_team_changelist' %}"><span>⚙</span> إدارة متقدمة</a>
+</nav>
+<div class="sidebar-bottom"><div class="account"><span class="avatar">{{ request.user.get_username|first|upper }}</span><span><b>{{ request.user.get_username }}</b><small>منظم الفعالية</small></span></div><form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button class="logout" type="submit">↪ تسجيل الخروج</button></form></div>
+</aside>
+<main class="workspace">
+<header class="topbar"><div><small>NAI / EVENT OPERATIONS</small><h1>لوحة إدارة الفعالية</h1></div><a class="btn secondary" href="{% url 'admin:mindclash_operations' %}{% if mode %}?filter={{ mode|urlencode }}{% endif %}">↻ تحديث البيانات</a></header>
+<div class="content">
+<div class="welcome"><div><span class="eyebrow">NAI MINDCLASH</span><h2>متابعة التسجيل والفرق</h2><p>كل ما تحتاجه لمراجعة التسجيلات، استكمال الفرق، وتأكيد الرسوم.</p></div><span class="live"><i></i> متصل بقاعدة البيانات</span></div>
+<section class="stats" aria-label="الإحصائيات">
+<a href="{% url 'admin:mindclash_operations' %}" class="stat"><span class="stat-icon">▦</span><div><small>إجمالي الفرق</small><strong>{{ stats.teams }}</strong></div></a>
+<a href="?filter=complete" class="stat"><span class="stat-icon green">✓</span><div><small>فرق مكتملة</small><strong>{{ stats.complete }}</strong></div></a>
+<a href="?filter=missing" class="stat"><span class="stat-icon amber">＋</span><div><small>تحتاج عضواً رابعاً</small><strong>{{ stats.missing }}</strong></div></a>
+<a href="?filter=unpaid" class="stat"><span class="stat-icon amber">◈</span><div><small>طلاب لم يدفعوا</small><strong>{{ stats.unpaid }}</strong></div></a>
+<div class="stat"><span class="stat-icon green">₪</span><div><small>طلاب أكدوا الدفع</small><strong>{{ stats.paid }} <em>/ {{ stats.students }}</em></strong></div></div>
+<a href="?filter=ready" class="stat"><span class="stat-icon green">★</span><div><small>فرق جاهزة للمشاركة</small><strong>{{ stats.ready }}</strong></div></a>
 </section>
-{% empty %}<p>No matching teams.</p>{% endfor %}
-<div class="mc-page">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&amp;q={{ query|urlencode }}&amp;filter={{ mode|urlencode }}&amp;team={{ selected|urlencode }}">Previous</a>{% endif %}<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}&amp;q={{ query|urlencode }}&amp;filter={{ mode|urlencode }}&amp;team={{ selected|urlencode }}">Next</a>{% endif %}</div>
-{% endblock %}
+{% for message in messages %}<div role="status" class="notice {{ message.tags }}">{{ message }}</div>{% endfor %}
+<section class="panel">
+<div class="panel-heading"><div><h2>سجل الفرق</h2><p>{{ page.paginator.count }} فريق مطابق للبحث · اضغط على الفريق لإدارة أعضائه</p></div>{% if can_export %}<a class="btn secondary" href="?export=csv&amp;q={{ query|urlencode }}&amp;filter={{ mode|urlencode }}&amp;team={{ selected|urlencode }}">↓ تصدير CSV</a>{% endif %}</div>
+<form class="toolbar" method="get"><label class="search"><span>⌕</span><input name="q" value="{{ query }}" placeholder="ابحث باسم الفريق، الطالب، الرقم الجامعي أو الواتساب" aria-label="البحث"></label><select name="filter" aria-label="فلترة الفرق"><option value="">جميع الفرق</option><option value="missing" {% if mode == 'missing' %}selected{% endif %}>تحتاج عضواً رابعاً</option><option value="complete" {% if mode == 'complete' %}selected{% endif %}>مكتملة</option><option value="unpaid" {% if mode == 'unpaid' %}selected{% endif %}>بانتظار الدفع</option><option value="paid" {% if mode == 'paid' %}selected{% endif %}>مدفوعة بالكامل</option><option value="pending" {% if mode == 'pending' %}selected{% endif %}>بانتظار الموافقة</option><option value="ready" {% if mode == 'ready' %}selected{% endif %}>جاهزة للمشاركة</option></select><button class="btn primary">بحث</button><a class="btn secondary" href="{% url 'admin:mindclash_operations' %}">مسح</a></form>
+<div class="table-scroll"><table class="teams"><thead><tr><th>الفريق</th><th>الأعضاء</th><th>الرسوم</th><th>حالة التسجيل</th><th>تاريخ التسجيل</th><th>الإدارة</th></tr></thead>
+<tbody>{% for team in page %}
+<tr><td><b dir="auto">{{ team.name }}</b><small class="sub" dir="ltr">{{ team.leader_email }}</small></td><td><span class="pill {% if team.total_members == 4 %}ok{% else %}warn{% endif %}">{{ team.total_members }}/4 {% if team.total_members == 3 %}· ناقص{% elif team.total_members == 4 %}· مكتمل{% else %}· مراجعة{% endif %}</span></td><td><span class="pill {% if team.paid_count == 4 %}ok{% else %}warn{% endif %}">{{ team.paid_count }}/4 مدفوع</span><div class="meter"><span style="width:{% widthratio team.paid_count 4 100 %}%"></span></div></td><td><span class="pill {% if team.status == 'approved' %}ok{% elif team.status == 'rejected' %}bad{% else %}neutral{% endif %}">{% if team.status == 'approved' %}مقبول{% elif team.status == 'rejected' %}مرفوض{% else %}قيد المراجعة{% endif %}</span></td><td>{{ team.created_at|date:"d/m/Y" }}</td><td><button class="btn secondary disclosure" type="button" aria-expanded="{% if selected == team.pk|stringformat:'s' %}true{% else %}false{% endif %}" aria-controls="team-{{ team.pk }}">عرض الفريق <span>⌄</span></button></td></tr>
+<tr id="team-{{ team.pk }}" class="detail-row" {% if selected != team.pk|stringformat:'s' %}hidden{% endif %}><td colspan="6"><div class="detail">
+<div class="detail-header"><div><h3>أعضاء {{ team.name }}</h3><small dir="ltr" class="reference">{{ team.registration_code }}</small></div><div class="actions">
+{% if can_pay %}<form method="post">{% csrf_token %}<input type="hidden" name="team" value="{{ team.pk }}"><button class="btn primary" name="action" value="pay_team" data-confirm="هل تؤكد استلام رسوم جميع أعضاء الفريق المسجلين حالياً؟">✓ تأكيد رسوم الفريق</button></form>{% endif %}
+{% if can_team %}<form method="post">{% csrf_token %}<input type="hidden" name="team" value="{{ team.pk }}">{% if team.total_members == 4 %}<button class="btn secondary" name="action" value="approve">قبول الفريق</button>{% endif %} <button class="btn secondary" name="action" value="pending">قيد المراجعة</button> <button class="btn danger" name="action" value="reject" data-confirm="هل تريد رفض هذا الفريق؟">رفض</button></form>{% endif %}</div></div>
+<div class="member-scroll"><table class="members"><thead><tr><th>الطالب</th><th>الرقم الجامعي</th><th>التخصص</th><th>واتساب</th><th>الدفع</th><th>الإجراء</th></tr></thead><tbody>
+{% for member in team.members.all %}<tr><td><b dir="auto">{{ member.full_name }}</b>{% if member.is_leader %}<small class="sub">قائد الفريق</small>{% endif %}</td><td>{{ member.student_id }}</td><td dir="auto">{{ member.major }}</td><td><a dir="ltr" href="https://wa.me/{{ member.whatsapp|slice:'1:' }}" target="_blank" rel="noopener noreferrer">{{ member.whatsapp }}</a></td><td>{% if member.paid_at %}<span class="pill ok">مدفوع</span><small class="sub">{{ member.paid_by }} · {{ member.paid_at|date:"d/m H:i" }}</small>{% else %}<span class="pill warn">بانتظار الدفع</span>{% endif %}</td><td>{% if can_pay %}<form method="post">{% csrf_token %}<input type="hidden" name="team" value="{{ team.pk }}"><input type="hidden" name="member" value="{{ member.pk }}">{% if member.paid_at %}<button class="btn secondary" name="action" value="unpay_member" data-confirm="هل تريد التراجع عن تأكيد الدفع؟">تراجع</button>{% else %}<button class="btn primary" name="action" value="pay_member">تأكيد الدفع</button>{% endif %}</form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if team.total_members == 3 and team.status != 'rejected' and can_add %}<details class="add-member"><summary>＋ إضافة العضو الرابع</summary><form method="post" class="add-grid">{% csrf_token %}<input type="hidden" name="team" value="{{ team.pk }}"><label>الاسم الكامل<input name="full_name" maxlength="120" required></label><label>الرقم الجامعي<input name="student_id" pattern="[0-9]{6,12}" required></label><label>التخصص<input name="major" maxlength="120" required></label><label>واتساب<input name="whatsapp" type="tel" maxlength="40" required></label><label class="consent"><input type="checkbox" name="consent" required> وافق الطالب على الانضمام ومشاركة بيانات التواصل.</label><button class="btn primary" name="action" value="add_member">إضافة الطالب</button></form></details>{% endif %}
+</div></td></tr>{% empty %}<tr><td colspan="6" class="empty">لا توجد فرق مطابقة. جرّب تغيير البحث أو الفلتر.</td></tr>{% endfor %}</tbody></table></div>
+<div class="pagination">{% if page.has_previous %}<a class="btn secondary" href="?page={{ page.previous_page_number }}&amp;q={{ query|urlencode }}&amp;filter={{ mode|urlencode }}&amp;team={{ selected|urlencode }}">السابق</a>{% endif %}<span>صفحة {{ page.number }} من {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="btn secondary" href="?page={{ page.next_page_number }}&amp;q={{ query|urlencode }}&amp;filter={{ mode|urlencode }}&amp;team={{ selected|urlencode }}">التالي</a>{% endif %}</div>
+</section><footer>NAI MINDCLASH · للاستخدام الداخلي للمنظمين فقط</footer>
+</div></main>
+<script src="{% static 'registrations/operations.js' %}" defer></script>
+</body></html>
