@@ -14,6 +14,7 @@ from django.db.models import Count, Q
 from django.http import HttpResponse
 
 from .models import Member, Team
+from .dashboard import build_dashboard
 
 
 def safe_cell(value):
@@ -167,6 +168,8 @@ class TeamAdmin(admin.ModelAdmin):
             teams = teams.filter(total_members=4)
         elif mode == "paid":
             teams = teams.filter(total_members=4, paid_count=4)
+        elif mode == "payments":
+            teams = teams.filter(paid_count__gt=0)
         elif mode == "unpaid":
             teams = teams.filter(paid_count__lt=models.F("total_members"))
         elif mode == "pending":
@@ -180,10 +183,11 @@ class TeamAdmin(admin.ModelAdmin):
             if not self.has_export_permission(request):
                 raise PermissionDenied
             return self.export_csv(request, teams)
-        page = Paginator(teams.prefetch_related("members"), 25).get_page(request.GET.get("page"))
+        page = Paginator(teams.order_by("-created_at", "-pk").prefetch_related("members"), 25).get_page(request.GET.get("page"))
         context = {**self.admin_site.each_context(request), "title": "MINDCLASH Operations", "opts": self.model._meta,
                    "stats": stats, "page": page, "query": query, "mode": mode, "selected": selected or "",
-                   "can_pay": can_pay, "can_team": can_team, "can_add": can_add, "can_export": self.has_export_permission(request)}
+                   "can_pay": can_pay, "can_team": can_team, "can_add": can_add, "can_export": self.has_export_permission(request),
+                   **build_dashboard(request, stats)}
         response = TemplateResponse(request, "admin/registrations/operations.html", context)
         response["Cache-Control"] = "no-store, private"
         return response

@@ -88,3 +88,8 @@ The main panel has 23px corners, sections 14px, inputs 7px and member rows 11px.
 ## Do's and Don'ts
 
 Preserve the user reference's composition, genuine NAI brand, generated artwork and working API behavior. Keep the latest main's complete and provisional roster options. Do not invent event dates, venue, awards or acceptance claims. Do not persist student details in browser storage. Browser preview is unavailable; rendered fidelity and contrast have not been verified directly.
+
+
+## Organizer dashboard surface
+
+The native Django staff surface at `/manage/` inherits the navy, violet, transparent NAI logo and generated brain artwork. It retains Arabic and RTL content with a fixed left brand sidebar, four metric cards and a two-column chart/table/activity layout. Cairo covers Arabic; Inter covers Latin and tabular numerals. At 1100px the content panels stack and metrics become two columns. At 760px the sidebar becomes a horizontal navigation header. Tables retain horizontal scrolling for operational records rather than hiding fields. Empty charts show real zero states. Changes to payment and team status still require the original Django permissions, CSRF-protected POST forms and confirmations.

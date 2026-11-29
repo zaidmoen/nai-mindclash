@@ -1,0 +1,43 @@
+{% load static %}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0c0a1c"><title>إدارة MINDCLASH | NAI</title><link rel="stylesheet" href="{% static 'registrations/operations.css' %}"></head>
+<body>
+<a class="skip-link" href="#team-register">انتقل إلى سجل الفرق</a>
+<aside class="sidebar">
+<a class="brand" href="{% url 'admin:mindclash_operations' %}" aria-label="لوحة إدارة Najah AI Society"><img src="{% static 'registrations/assets/nai-logo-transparent.png' %}" width="1873" height="840" alt="NAI - Najah AI Society"></a>
+<div class="event-brand" dir="ltr"><span>NAI</span><strong>MINDCLASH</strong><small>Event Management</small></div>
+<nav aria-label="القائمة الرئيسية">
+<a class="{% if not mode and not query and not selected %}active{% endif %}" href="{% url 'admin:mindclash_operations' %}">{% include 'admin/registrations/_icon.html' with name='dashboard' %}<span>نظرة عامة</span></a>
+<a class="{% if mode == 'complete' %}active{% endif %}" href="?filter=complete#team-register">{% include 'admin/registrations/_icon.html' with name='users' %}<span>الفرق المكتملة</span><i>{{ stats.complete }}</i></a>
+<a class="{% if mode == 'missing' %}active{% endif %}" href="?filter=missing#team-register">{% include 'admin/registrations/_icon.html' with name='plus' %}<span>استكمال الفرق</span><i>{{ stats.missing }}</i></a>
+<a class="{% if mode == 'unpaid' %}active{% endif %}" href="?filter=unpaid#team-register">{% include 'admin/registrations/_icon.html' with name='card' %}<span>متابعة الرسوم</span><i>{{ stats.unpaid }}</i></a>
+<a class="{% if mode == 'ready' %}active{% endif %}" href="?filter=ready#team-register">{% include 'admin/registrations/_icon.html' with name='shield' %}<span>الفرق الجاهزة</span><i>{{ stats.ready }}</i></a>
+{% if can_export %}<a href="?export=csv">{% include 'admin/registrations/_icon.html' with name='download' %}<span>تصدير البيانات</span></a>{% endif %}
+<a href="{% url 'admin:registrations_team_changelist' %}">{% include 'admin/registrations/_icon.html' with name='settings' %}<span>إدارة متقدمة</span></a>
+</nav>
+<div class="sidebar-art" aria-hidden="true"><img src="{% static 'registrations/assets/mindclash-brain-hero.webp' %}" width="1122" height="1402" alt=""></div>
+<div class="sidebar-bottom"><div class="account"><span class="avatar">{{ request.user.get_username|first|upper }}</span><span><b>{{ request.user.get_username }}</b><small>منظم الفعالية</small></span></div><form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button class="logout" type="submit">{% include 'admin/registrations/_icon.html' with name='logout' %}تسجيل الخروج</button></form></div>
+</aside>
+<main class="workspace">
+<header class="topbar"><div class="welcome"><span class="admin-label">{% include 'admin/registrations/_icon.html' with name='shield' %} لوحة الإدارة</span><h1>أهلاً بعودتك، <span>{{ request.user.get_short_name|default:request.user.get_username }}</span></h1><p>إدارة الفرق والتسجيلات والرسوم في <bdi>NAI MINDCLASH</bdi>.</p></div><div class="header-tools"><div class="event-badge">{% include 'admin/registrations/_icon.html' with name='calendar' %}<div><b>NAI MINDCLASH</b><small>University Tech Competition</small></div></div><a class="icon-button" href="{% url 'admin:mindclash_operations' %}?days={{ chart_days }}{% if mode %}&amp;filter={{ mode|urlencode }}{% endif %}" aria-label="تحديث البيانات" title="تحديث البيانات">{% include 'admin/registrations/_icon.html' with name='refresh' %}</a><a class="icon-button" href="{% url 'admin:password_change' %}" aria-label="إعدادات الحساب" title="إعدادات الحساب">{% include 'admin/registrations/_icon.html' with name='user' %}</a></div></header>
+<div class="content">
+<section class="stats" aria-label="إحصائيات الفعالية">
+<a href="{% url 'admin:mindclash_operations' %}#team-register" class="stat"><span class="stat-icon">{% include 'admin/registrations/_icon.html' with name='users' %}</span><div><strong>{{ stats.teams }}</strong><small>الفرق المسجلة</small></div><span class="stat-note">{{ stats.ready }} جاهزة</span></a>
+<a href="#team-register" class="stat stat-blue"><span class="stat-icon">{% include 'admin/registrations/_icon.html' with name='user' %}</span><div><strong>{{ stats.students }}</strong><small>إجمالي المشاركين</small></div><span class="stat-note">{{ stats.complete }} فرق مكتملة</span></a>
+<a href="?filter=payments#team-register" class="stat stat-pink"><span class="stat-icon">{% include 'admin/registrations/_icon.html' with name='card' %}</span><div><strong>{{ stats.paid }}</strong><small>دفعات الطلاب المؤكدة</small></div><span class="stat-note">{{ stats.fully_paid }} فرق مدفوعة</span></a>
+<a href="?filter=unpaid#team-register" class="stat"><span class="stat-icon">{% include 'admin/registrations/_icon.html' with name='chart' %}</span><div><strong>{{ payment_rate }}<em>%</em></strong><small>نسبة تأكيد الرسوم</small></div><span class="mini-ring" style="--rate:{{ payment_rate }}%" aria-hidden="true"></span></a>
+</section>
+{% for message in messages %}<div role="status" class="notice {{ message.tags }}">{{ message }}</div>{% endfor %}
+<div class="dashboard-grid">
+<section class="panel chart-panel" aria-labelledby="registrations-chart-title">
+<div class="panel-heading"><h2 id="registrations-chart-title">{% include 'admin/registrations/_icon.html' with name='trend' %}التسجيلات مع الوقت</h2><nav class="range-tabs" aria-label="فترة الرسم البياني">{% for range in chart_ranges %}<a href="{{ range.url }}" {% if range.active %}class="active" aria-current="true"{% endif %}>{{ range.days }} أيام</a>{% endfor %}</nav></div>
+<div class="chart-caption"><span>عدد الفرق التراكمي</span><span>{{ chart_window_count }} تسجيل خلال الفترة</span></div>
+<div class="line-chart" dir="ltr"><svg viewBox="0 0 700 225" role="img" aria-labelledby="line-chart-title line-chart-description"><title id="line-chart-title">التسجيلات خلال آخر {{ chart_days }} أيام</title><desc id="line-chart-description">عدد الفرق التراكمي بحسب اليوم. إجمالي التسجيلات الجديدة خلال الفترة {{ chart_window_count }}.</desc><defs><linearGradient id="registration-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b243f3" stop-opacity=".65"/><stop offset="100%" stop-color="#7b2bd9" stop-opacity=".02"/></linearGradient><linearGradient id="registration-stroke"><stop stop-color="#d2a0ff"/><stop offset="100%" stop-color="#b55aff"/></linearGradient></defs>
+{% for tick in chart_ticks %}<line class="chart-grid" x1="44" y1="{{ tick.y }}" x2="660" y2="{{ tick.y }}"/><text class="axis-label" x="28" y="{{ tick.y }}" text-anchor="end" dominant-baseline="middle">{{ tick.label }}</text>{% endfor %}
+<path d="{{ chart_area }}" fill="url(#registration-fill)"/><path class="chart-line" d="{{ chart_line }}"/>
+{% for point in chart_points %}<circle class="chart-point" cx="{{ point.x }}" cy="{{ point.y }}" r="3.5" tabindex="0" role="img" aria-label="{{ point.date|date:'Y-m-d' }}: {{ point.count }} فرق"><title>{{ point.date|date:'Y-m-d' }}: {{ point.count }}</title></circle>{% endfor %}
+{% for point in chart_labels %}<text class="axis-label" x="{{ point.x }}" y="212" text-anchor="middle">{{ point.date|date:'m/d' }}</text>{% endfor %}</svg></div>
+{% if not stats.teams %}<p class="chart-empty">ستظهر التسجيلات هنا عند انضمام أول فريق.</p>{% endif %}
+</section>
+<section class="panel size-panel" aria-labelledby="size-title"><div class="panel-heading"><h2 id="size-title">{% include 'admin/registrations/_icon.html' with name='users' %}توزيع أحجام الفرق</h2></div><div class="size-content"><div class="donut {% if not stats.teams %}donut-empty{% endif %}" style="--four:{{ size_four_percent }}%;--three:{{ size_three_stop }}%" role="img" aria-label="{{ stats.complete }} فرق من أربعة أعضاء، {{ size_three }} فرق من ثلاثة أعضاء{% if size_other %}، {{ size_other }} أخرى{% endif %}"><div><strong>{{ stats.teams }}</strong><span>فريق</span></div></div><div class="size-legend"><div><i></i><span>٤ أعضاء</span><b>{{ stats.complete }}</b><small>({{ size_four_percent }}%)</small></div><div><i class="blue-dot"></i><span>٣ أعضاء</span><b>{{ size_three }}</b><small>({{ size_three_percent }}%)</small></div>{% if size_other %}<div><i class="muted-dot"></i><span>أخرى</span><b>{{ size_other }}</b></div>{% endif %}<p>الفرق من ٣ أعضاء تحتاج عضواً رابعاً قبل الموافقة.</p></div></div></section>

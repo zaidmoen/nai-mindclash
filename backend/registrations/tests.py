@@ -7,6 +7,69 @@ from rest_framework.test import APITestCase
 from .models import Member, Team
 
 
+@override_settings(STORAGES={
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+})
+class OrganizerDashboardTests(APITestCase):
+    url = "/admin/registrations/team/operations/"
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        self.organizer = get_user_model().objects.create_superuser("dashboard-test")
+        self.client.force_login(self.organizer)
+
+    def test_empty_dashboard_renders_without_invented_metrics(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["payment_rate"], 0)
+        self.assertEqual(response.context["stats"]["teams"], 0)
+        self.assertEqual(response.context["recent_activity"], [])
+        self.assertContains(response, "donut-empty")
+        self.assertIn("no-store", response["Cache-Control"])
+
+    def test_real_payment_and_roster_metrics(self):
+        from django.utils import timezone
+        team = Team.objects.create(name="Dashboard Team", name_key="dashboard team",
+                                   leader_email="test@example.com", consent_at=timezone.now())
+        for index in range(3):
+            Member.objects.create(team=team, full_name=f"Test {index}", student_id=f"8000000{index}",
+                                  major="AI", whatsapp=f"+97059000000{index}", is_leader=index == 0,
+                                  paid_at=timezone.now() if index < 2 else None)
+        response = self.client.get(self.url)
+        self.assertEqual(response.context["stats"]["paid"], 2)
+        self.assertEqual(response.context["stats"]["students"], 3)
+        self.assertEqual(response.context["payment_rate"], 67)
+        self.assertEqual(response.context["size_three"], 1)
+        self.assertEqual(response.context["size_four_percent"], 0)
+        self.assertEqual(response.context["chart_points"][-1]["count"], 1)
+        self.assertEqual(len(response.context["recent_activity"]), 3)
+        payments = self.client.get(self.url, {"filter": "payments"})
+        self.assertEqual(payments.context["page"].paginator.count, 1)
+        fully_paid = self.client.get(self.url, {"filter": "paid"})
+        self.assertEqual(fully_paid.context["page"].paginator.count, 0)
+
+    def test_ranges_and_invalid_range_keep_dashboard_functional(self):
+        for value, expected in (("7", 7), ("14", 14), ("30", 30), ("invalid", 7)):
+            with self.subTest(value=value):
+                response = self.client.get(self.url, {"days": value, "q": "Example"})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(len(response.context["chart_points"]), expected)
+                self.assertTrue(all("q=Example" in item["url"] for item in response.context["chart_ranges"]))
+
+    def test_anonymous_cannot_read_dashboard(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(self.url).status_code, 302)
+
+    def test_staff_without_member_permission_cannot_read_metrics(self):
+        from django.contrib.auth import get_user_model
+        from django.contrib.auth.models import Permission
+        staff = get_user_model().objects.create_user("limited-dashboard", is_staff=True)
+        staff.user_permissions.add(Permission.objects.get(codename="view_team", content_type__app_label="registrations"))
+        self.client.force_login(staff)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+
+
 @override_settings(REGISTRATION_OPEN=True)
 class RegistrationTests(APITestCase):
     url = "/api/v1/registrations/"
