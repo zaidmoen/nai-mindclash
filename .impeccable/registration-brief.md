@@ -4,20 +4,18 @@ Mode: Operate. Route: `/`, implemented in `frontend/src/App.tsx`.
 
 ## Direction contract
 
-THESIS: Translate the user's supplied registration reference into a working student team form. The user's image is the visual authority.
+THESIS: Implement the newly supplied 1448 x 1086 reference as an actual responsive registration page.
 
-OWN-WORLD: Dark navy grounds, luminous violet glass frames, lavender line icons, Inter form typography, the supplied NAI identity and crystal brain trophy. Preserve the numbered four-section timeline.
+OWN-WORLD: Deep ink navy, violet and electric blue light, a generated glass brain above obsidian rocks, metallic italic event typography, translucent purple form panels.
 
-STORY: A student names a team, adds a leader and three members, confirms participation and contact use, then submits once. A receipt confirms pending review after server acceptance.
+STORY: Recognize NAI MINDCLASH, assemble a team, enter leader and member details, confirm participation and contact use, submit to the existing Django API. Preserve the latest main branch rules: four-person complete teams and three-person provisional teams.
 
-FIRST VIEWPORT: Desktop uses a 276px branded left rail beside a larger glass registration panel. The panel header has a team icon, title and four-segment section indicator. Team details and leader fields lead into three member rows, confirmations, and one violet action. Below 760px the compact brand header precedes one form column; below 540px all participant fields stack.
+FIRST VIEWPORT: Desktop has a broad branded art column on the left and a larger registration panel on the right. Full horizontal four-step navigation precedes icon-headed sections. Step badges align right. Confirmation contains the main violet submit action. Below 1350px member fields use two columns; below 760px the brand becomes a compact header and the form stacks; below 540px individual fields stack.
 
-FORM: Pinned user reference (`NAI-MINDCLASH.png`), rather than a generated direction. The reference's optional 3/4/5 controls and fourth extra member are replaced with one locked four-person roster per the explicit user request. No seed or generated comp was selected.
+FORM: User-pinned reference 8f2ca69e-923e-4a25-9225-39870cde903b.png. The reference's single confirmation and academic-year member field are adapted to preserve the real API's required consent and member WhatsApp data.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 ## Verification limits
 
-Direct browser screenshots are unavailable: the browser host is unavailable and native CUA stopped because it could not confidently determine the URL. Do not claim desktop or mobile visual QA. Production build, Django API tests, and HTTP proxy/database/receipt integration verification are available.
-
-Refinement: readable 46px controls, two-column teammate details with dividers, section navigation, filled-state feedback, and a sticky desktop brand rail.
+Browser access host is unavailable; no rendered desktop/mobile approval. TypeScript build, static independent review, and HTTP asset/API verification apply.

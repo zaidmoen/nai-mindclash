@@ -9,3 +9,10 @@ The three event WebP assets in `public/assets/` are cropped from the user-suppli
 | `mindclash-trophy.webp` | 0, 530, 330, 915 |
 
 `inter-latin.woff2` is the Latin variable Inter webfont downloaded from Google Fonts, with its SIL Open Font License included as `public/assets/OFL.txt`. UI icons are from lucide-react (ISC license). `favicon.svg` is a simple authored event monogram.
+
+The society logo uses CSS contrast followed by screen blending to neutralize the navy source backdrop and eliminate its visible rectangular frame. The original brand asset remains intact; keyboard focus on the logo link remains visible.
+
+
+## New cinematic hero
+
+`public/assets/mindclash-brain-hero.webp` was generated using the built-in image_gen tool, with `8f2ca69e-923e-4a25-9225-39870cde903b.png` supplied only as a style reference. The generated illustration was converted to WebP at quality 93 (1122 x 1402, approximately 280 KiB). Its exact generation prompt and provenance are preserved in the adjacent JSON file. The image contains no UI, text, or logo; the page renders its own identity and form controls.
