@@ -4,6 +4,14 @@ from django.db import models
 from django.db.models import Q
 
 class Team(models.Model):
+    # Reserved internal keys identify individual registrations and their assignment history.
+    SOLO_PREFIX = '__mc_solo__:'
+    ASSIGNED_PREFIX = '__mc_assigned__:'
+
+    @property
+    def is_individual(self):
+        return self.name_key.startswith(self.SOLO_PREFIX)
+
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
         APPROVED = "approved", "Approved"

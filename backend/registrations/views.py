@@ -32,6 +32,7 @@ class RegistrationConfigView(PublicAPIView):
             "min_team_size": settings.MIN_TEAM_SIZE,
             "max_team_size": settings.MAX_TEAM_SIZE,
             "target_team_size": settings.TARGET_TEAM_SIZE,
+            "individual_registration": True,
         })
 
 
@@ -54,10 +55,10 @@ class RegisterTeamView(PublicAPIView):
             )
         return Response({
             "registration_code": team.registration_code,
-            "team_name": team.name,
+            "team_name": serializer.validated_data["leader"]["full_name"] if team.is_individual else team.name,
             "team_size": serializer.validated_data["team_size"],
             "status": team.status,
             "missing_members": settings.TARGET_TEAM_SIZE - serializer.validated_data["team_size"],
-            "roster_status": "complete" if serializer.validated_data["team_size"] == 4 else "needs_member",
+            "roster_status": "awaiting_assignment" if team.is_individual else ("complete" if serializer.validated_data["team_size"] == 4 else "needs_member"),
             "message": "Your registration has been received.",
         }, status=status.HTTP_201_CREATED)

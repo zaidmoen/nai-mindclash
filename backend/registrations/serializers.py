@@ -1,4 +1,5 @@
 import re
+import uuid
 import unicodedata
 
 from django.conf import settings
@@ -55,23 +56,29 @@ class LeaderSerializer(MemberSerializer):
 
 
 class RegistrationSerializer(serializers.Serializer):
-    team_name = serializers.CharField(max_length=80)
-    team_size = serializers.IntegerField(min_value=3, max_value=4)
+    team_name = serializers.CharField(max_length=80, allow_blank=True, required=False, default='')
+    team_size = serializers.IntegerField(min_value=1, max_value=4)
     leader = LeaderSerializer()
-    members = MemberSerializer(many=True, min_length=2, max_length=3)
+    members = MemberSerializer(many=True, max_length=3)
     consent = serializers.BooleanField()
     information_accurate = serializers.BooleanField()
 
     def validate_team_name(self, value):
+        if not value.strip():
+            return ""
         value = clean_text(value)
+        if value.casefold().startswith((Team.SOLO_PREFIX, Team.ASSIGNED_PREFIX)):
+            raise serializers.ValidationError("Choose another team name.")
         if len(value) > 80 or len(value.casefold()) > 255:
             raise serializers.ValidationError("Team name is too long.")
         return value
 
     def validate(self, attrs):
         size = attrs["team_size"]
-        if not settings.MIN_TEAM_SIZE <= size <= settings.MAX_TEAM_SIZE:
-            raise serializers.ValidationError({"team_size": "Register three or four people, including the leader. Four are required to compete."})
+        if size not in (1, 3, 4):
+            raise serializers.ValidationError({"team_size": "Register individually or as a team of three or four."})
+        if size != 1 and not attrs["team_name"]:
+            raise serializers.ValidationError({"team_name": "Team name is required."})
         if len(attrs["members"]) != size - 1:
             raise serializers.ValidationError({"members": "Member count must match team_size, including the leader."})
         ids = [attrs["leader"]["student_id"]] + [m["student_id"] for m in attrs["members"]]
@@ -86,10 +93,10 @@ class RegistrationSerializer(serializers.Serializer):
     def create(self, validated_data):
         leader = dict(validated_data["leader"])
         email = leader.pop("email")
-        name = validated_data["team_name"]
-        team = Team.objects.create(
-            name=name, name_key=name.casefold(), leader_email=email, consent_at=timezone.now()
-        )
+        solo = validated_data["team_size"] == 1
+        name = ("Individual: " + leader["full_name"])[:80] if solo else validated_data["team_name"]
+        key = Team.SOLO_PREFIX + uuid.uuid4().hex if solo else name.casefold()
+        team = Team.objects.create(name=name, name_key=key, leader_email=email, consent_at=timezone.now())
         Member.objects.create(team=team, is_leader=True, **leader)
         Member.objects.bulk_create([Member(team=team, **m) for m in validated_data["members"]])
         return team

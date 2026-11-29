@@ -13,7 +13,7 @@ import { Languages } from 'lucide-react'
 
 type Person = { full_name: string; student_id: string; major: string; whatsapp: string }
 type Leader = Person & { academic_year: string; email: string }
-type RegistrationConfig = { registration_open: boolean; min_team_size: number; max_team_size: number }
+type RegistrationConfig = { registration_open: boolean; min_team_size: number; max_team_size: number; individual_registration?: boolean }
 type Receipt = { registration_code: string; team_name: string; team_size: number; status: string; missing_members?: number }
 type Errors = Record<string, string>
 
@@ -96,7 +96,7 @@ export default function App() {
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; try { localStorage.setItem("mindclash-language", lang) } catch { /* storage unavailable */ } }, [lang])
   const [teamName, setTeamName] = useState('')
   const [leader, setLeader] = useState<Leader>(emptyLeader)
-  const [teamSize, setTeamSize] = useState<3 | 4>(4)
+  const [teamSize, setTeamSize] = useState<1 | 3 | 4>(4)
   const [members, setMembers] = useState<Person[]>(() => Array.from({ length: 3 }, emptyPerson))
   const [confirmations, setConfirmations] = useState([false, false, false])
   const [config, setConfig] = useState<RegistrationConfig | null>(null)
@@ -156,7 +156,7 @@ export default function App() {
   }
   // One source of truth: the selected total includes the leader.
   const activeMembers = members.slice(0, teamSize - 1)
-  const selectTeamSize = (size: 3 | 4) => {
+  const selectTeamSize = (size: 1 | 3 | 4) => {
     if (size === teamSize) return
     setTeamSize(size)
     setErrors(previous => Object.fromEntries(Object.entries(previous).filter(([key]) => !key.startsWith('members') && !key.startsWith('confirmation.') && key !== 'team_size')))
@@ -164,7 +164,7 @@ export default function App() {
     setNotice('')
   }
   const completion = [
-    teamName.trim().length > 0,
+    teamSize === 1 || teamName.trim().length > 0,
     Object.values(leader).every(value => value.trim().length > 0),
     activeMembers.every(member => Object.values(member).every(value => value.trim().length > 0)),
     confirmations.every(Boolean),
@@ -177,7 +177,7 @@ export default function App() {
       else if (value.trim().length > max) next[path] = `Use ${max} characters or fewer.`
       else if (/[\p{Cc}\p{Cf}]/u.test(value)) next[path] = 'Please remove special control characters.'
     }
-    text(teamName, 'team_name', 'Team name', 80)
+    if (teamSize !== 1) text(teamName, 'team_name', 'Team name', 80)
     const ids = new Map<string, string>()
     const validatePerson = (person: Person, prefix: string) => {
       text(person.full_name, `${prefix}.full_name`, 'Full name', 120)
@@ -222,7 +222,7 @@ export default function App() {
       const response = await fetch(`${apiBase}/registrations/`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
         body: JSON.stringify({
-          team_name: teamName.trim(), team_size: teamSize,
+          team_name: teamSize === 1 ? '' : teamName.trim(), team_size: teamSize,
           leader: { ...leader, full_name: leader.full_name.trim(), student_id: leader.student_id.trim(), email: leader.email.trim(), academic_year: Number(leader.academic_year), whatsapp: normalizePhone(leader.whatsapp) },
           members: activeMembers.map(member => ({ ...member, full_name: member.full_name.trim(), student_id: member.student_id.trim(), whatsapp: normalizePhone(member.whatsapp) })),
           consent: confirmations[0] && confirmations[2], information_accurate: confirmations[1],
@@ -295,7 +295,7 @@ export default function App() {
         {receipt ? <div className="success-state" ref={receiptRef} tabIndex={-1}>
           <div className="success-icon"><CheckCheck size={44} strokeWidth={1.6} /></div>
           <p className="success-status">{t("REGISTRATION RECEIVED")}</p><h1>{t("You’re in the queue,")}<br /><span>{receipt.team_name}.</span></h1>
-          <p className="success-description">{t(receipt.team_size === 3 ? 'Your provisional registration is received. The organizers will help find your fourth teammate before the competition.' : 'Four minds. One exciting challenge ahead. Your registration is now pending review by the NAI MINDCLASH organizers.')}</p>
+          <p className="success-description">{t(receipt.team_size === 1 ? 'Your individual registration is received. NAI organizers will contact you to help find your team.' : receipt.team_size === 3 ? 'Your provisional registration is received. The organizers will help find your fourth teammate before the competition.' : 'Four minds. One exciting challenge ahead. Your registration is now pending review by the NAI MINDCLASH organizers.')}</p>
           <div className="receipt"><span>{t("Your registration reference")}</span><code>{receipt.registration_code}</code>
             <button type="button" className="secondary-button" onClick={async () => { try { await navigator.clipboard.writeText(receipt.registration_code); setCopied(true); copyTimer.current = setTimeout(() => setCopied(false), 2500) } catch { setNotice('Copy is unavailable. Please select and copy your reference above.') } }}>{copied ? <Check size={16} /> : <Copy size={16} />}{t(copied ? 'Copied' : 'Copy reference')}</button>
           </div>
@@ -308,8 +308,8 @@ export default function App() {
             <div className="header-copy"><h1>{t("Team Registration")}</h1><p>{t("Register your team for NAI MINDCLASH. Your next challenge starts here.")}</p></div>
             <div className="event-badge"><CalendarDays size={22} strokeWidth={1.5} aria-hidden="true" /><div><strong>NAI MINDCLASH</strong><span>{t("University Tech Competition")}</span></div></div>
           </header>
-          <nav className="progress" aria-label={t("Registration sections")}>
-            {['Team Information', 'Team Leader', 'Team Members', 'Final Confirmation'].map((label, index) => <button type="button" key={label} className={`progress-step ${index + 1 === activeSection ? 'is-current' : ''} ${completion[index] ? 'is-filled' : ''}`} aria-label={`${t(label)}${completion[index] ? ` — ${t("Filled")}` : ""}`} aria-current={index + 1 === activeSection ? 'step' : undefined} onClick={() => navigateToSection(index + 1)}><span className="progress-node">{completion[index] ? <Check size={16} /> : index + 1}</span><span className="progress-name">{t(label)}</span></button>)}
+          <nav className={`progress${teamSize === 1 ? " progress--individual" : ""}`} aria-label={t("Registration sections")}>
+            {['Team Information', 'Team Leader', 'Team Members', 'Final Confirmation'].map((label, index) => teamSize === 1 && index === 2 ? null : <button type="button" key={label} className={`progress-step ${index + 1 === activeSection ? 'is-current' : ''} ${completion[index] ? 'is-filled' : ''}`} aria-label={`${t(label)}${completion[index] ? ` — ${t("Filled")}` : ""}`} aria-current={index + 1 === activeSection ? 'step' : undefined} onClick={() => navigateToSection(index + 1)}><span className="progress-node">{completion[index] ? <Check size={16} /> : index + 1}</span><span className="progress-name">{t(teamSize === 1 && index === 1 ? "Your Information" : label)}</span></button>)}
           </nav>
 
           {(configError || closed || notice) && <div className="notice" role="alert"><CircleAlert size={19} /><div>{configError ? <><p>{t("We couldn’t connect to registration. Check your connection and try again.")}</p><button type="button" className="text-button" onClick={() => setConfigAttempt(previous => previous + 1)}><RotateCcw size={14} />{t("Reconnect")}</button></> : <p>{t(closed ? 'Registration is currently closed. Please follow Najah AI Society for updates.' : notice)}</p>}</div></div>}
@@ -318,12 +318,12 @@ export default function App() {
             <fieldset className="registration-fields" disabled={submitting}>
               <div className="form-timeline">
                 <div onFocusCapture={() => setActiveSection(1)}><Section number={1} title="Team Information" description="Basic details about your team." icon={Layers3} active={activeSection === 1} complete={completion[0]}>
-                  <div className="team-info-grid"><Field id="team_name" label="Team Name" icon={UsersRound} error={errors.team_name}><input id="team_name" name="team_name" value={teamName} onChange={event => { setTeamName(event.target.value); clearError('team_name') }} placeholder={t("e.g. CodeStorm")} maxLength={80} required aria-invalid={Boolean(errors.team_name)} aria-describedby={errors.team_name ? 'team_name-error' : undefined} autoComplete="off" dir="auto" /></Field>
-                    <div className="team-size"><span className="field-label">{t("Number of Team Members")}</span><div className="roster-choice" role="radiogroup" aria-label={t("Current team size")}>{([4, 3] as const).map(size => <label className="roster-option" key={size}><input type="radio" name="team_size" value={size} checked={teamSize === size} onChange={() => selectTeamSize(size)} /><span className="roster-option-copy"><strong>{t(`${size} members`)}</strong><small>{t(size === 4 ? 'Complete team' : 'Need one teammate')}</small></span></label>)}</div><span className="field-hint">{t("Every competing team must have 4 members. We can help complete a team of 3.")}</span></div>
+                  <div className={`team-info-grid${teamSize === 1 ? " team-info-grid--individual" : ""}`}>{teamSize !== 1 && <Field id="team_name" label="Team Name" icon={UsersRound} error={errors.team_name}><input id="team_name" name="team_name" value={teamName} onChange={event => { setTeamName(event.target.value); clearError('team_name') }} placeholder={t("e.g. CodeStorm")} maxLength={80} required aria-invalid={Boolean(errors.team_name)} aria-describedby={errors.team_name ? 'team_name-error' : undefined} autoComplete="off" dir="auto" /></Field>}
+                    <div className="team-size"><span className="field-label">{t("Number of Team Members")}</span><div className="roster-choice" role="radiogroup" aria-label={t("Current team size")}>{(config?.individual_registration ? [4, 3, 1] as const : [4, 3] as const).map(size => <label className="roster-option" key={size}><input type="radio" name="team_size" value={size} checked={teamSize === size} onChange={() => selectTeamSize(size)} /><span className="roster-option-copy"><strong>{t(size === 1 ? "Register individually" : `${size} members`)}</strong><small>{t(size === 1 ? 'Find me a team' : size === 4 ? 'Complete team' : 'Need one teammate')}</small></span></label>)}</div><span className="field-hint">{t(teamSize === 1 ? "Register on your own. Our organizers will help you join a four-person team." : "Every competing team must have 4 members. We can help complete a team of 3.")}</span></div>
                   </div>
                 </Section></div>
 
-                <div onFocusCapture={() => setActiveSection(2)}><Section number={2} title="Team Leader Information" description="Your team’s main point of contact. Lead the way." icon={Crown} active={activeSection === 2} complete={completion[1]}>
+                <div onFocusCapture={() => setActiveSection(2)}><Section number={2} title={teamSize === 1 ? "Your Information" : "Team Leader Information"} description={teamSize === 1 ? "Enter your own contact and university details." : "Your team’s main point of contact. Lead the way."} icon={Crown} active={activeSection === 2} complete={completion[1]}>
                   <div className="leader-grid">
                     {renderPersonField('leader', leader, 'full_name', 'Full Name', UserRound, 'Enter your full name', value => updateLeader('full_name', value))}
                     {renderPersonField('leader', leader, 'student_id', 'Student ID', IdCard, 'e.g. 12428015', value => updateLeader('student_id', value))}
@@ -334,7 +334,7 @@ export default function App() {
                   </div>
                 </Section></div>
 
-                <div onFocusCapture={() => setActiveSection(3)}><Section number={3} title="Team Members" description={`${teamSize - 1} teammates + 1 team leader = ${teamSize} registered members.`} icon={UsersRound} active={activeSection === 3} complete={completion[2]} className="members-section">
+                {teamSize !== 1 && <div onFocusCapture={() => setActiveSection(3)}><Section number={3} title="Team Members" description={`${teamSize - 1} teammates + 1 team leader = ${teamSize} registered members.`} icon={UsersRound} active={activeSection === 3} complete={completion[2]} className="members-section">
                   <div className="members-list" id="team-members-list">{activeMembers.map((member, index) => <div className="member-row" key={index} role="group" aria-label={t(`Member ${index + 2}`)}>
                     <div className="member-badge"><UserRound size={21} strokeWidth={1.5} /><span>{t(`Member ${index + 2}`)}</span></div>
                     <div className="member-fields">
@@ -345,17 +345,17 @@ export default function App() {
                     </div>
                   </div>)}</div>
                   <div className="roster-note"><Info size={14} /><span>{t(teamSize === 3 ? 'One seat is open. NAI organizers will help find your fourth teammate.' : 'Your team has all four members, including the leader.')}</span></div>
-                </Section></div>
+                </Section></div>}
 
                 <div onFocusCapture={() => setActiveSection(4)}><Section number={4} title="Final Confirmation" description="One last check before the challenge begins." icon={ShieldCheck} active={activeSection === 4} complete={completion[3]}>
                   <div className="confirmations">{[
-                    'All listed team members agree to participate in NAI MINDCLASH and to the collection and use of their details for event organization.',
+                    teamSize === 1 ? 'I agree to participate in NAI MINDCLASH and allow the organizers to use my information to arrange a team and contact me.' : 'All listed team members agree to participate in NAI MINDCLASH and to the collection and use of their details for event organization.',
                     'I confirm that all submitted information is accurate and complete.',
-                    'I understand that organizers will contact the team leader and members via WhatsApp about event details and updates.',
+                    teamSize === 1 ? 'I understand the organizers may contact me via WhatsApp about my team and event details.' : 'I understand that organizers will contact the team leader and members via WhatsApp about event details and updates.',
                   ].map((label, index) => <div className="confirmation-item" key={index}><label className={`checkbox-label ${errors[`confirmation.${index}`] ? 'checkbox-label--error' : ''}`}><input id={`confirmation.${index}`} type="checkbox" checked={confirmations[index]} onChange={event => { setConfirmations(previous => previous.map((checked, i) => i === index ? event.target.checked : checked)); clearError(`confirmation.${index}`) }} required aria-invalid={Boolean(errors[`confirmation.${index}`])} aria-describedby={errors[`confirmation.${index}`] ? `confirmation-${index}-error` : undefined} /><span>{t(label)} <span className="required" aria-hidden="true">*</span></span></label>{errors[`confirmation.${index}`] && <p className="field-error" id={`confirmation-${index}-error`}>{t(errors[`confirmation.${index}`])}</p>}</div>)}</div>
               <div className="submit-area"><button className="register-button" type="submit" disabled={submitting || !config?.registration_open || secondsLeft > 0}>
                 {submitting || (!config && !configError) ? <LoaderCircle className="spin" size={23} /> : <Rocket size={23} strokeWidth={1.6} />}
-                <span>{t(submitting ? 'Registering your team…' : secondsLeft > 0 ? `Try again in ${secondsLeft}s` : closed ? 'Registration closed' : !config && !configError ? 'Connecting to registration…' : 'Register Your Team')}</span><ArrowRight className="submit-arrow" size={23} />
+                <span>{t(submitting ? 'Registering your team…' : secondsLeft > 0 ? `Try again in ${secondsLeft}s` : closed ? 'Registration closed' : !config && !configError ? 'Connecting to registration…' : teamSize === 1 ? 'Register individually' : 'Register Your Team')}</span><ArrowRight className="submit-arrow" size={23} />
               </button><p className="submit-note"><LockKeyhole size={12} />{t("Your next challenge starts with one click.")}</p></div>
                 </Section></div>
               </div>

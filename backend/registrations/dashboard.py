@@ -14,6 +14,7 @@ def build_dashboard(request, stats):
     days = int(raw_days) if raw_days in {"7", "14", "30"} else 7
     today = timezone.localdate()
     start = today - timedelta(days=days - 1)
+    # Count all original registrations, not the teams assembled by organizers.
     daily = dict(Team.objects.filter(created_at__date__gte=start, created_at__date__lte=today)
                  .annotate(day=TruncDate("created_at")).values("day")
                  .annotate(total=Count("pk")).order_by("day").values_list("day", "total"))
@@ -47,7 +48,7 @@ def build_dashboard(request, stats):
     payment_rate = round(stats["paid"] * 100 / (stats["students"] or 1))
 
     activity = [{"kind": "registration", "team": team.name, "team_id": team.pk,
-                 "at": team.created_at} for team in Team.objects.order_by("-created_at")[:6]]
+                 "at": team.created_at} for team in Team.objects.exclude(name_key__startswith=Team.ASSIGNED_PREFIX).order_by("-created_at")[:6]]
     activity.extend({"kind": "payment", "team": member.team.name, "team_id": member.team_id,
                      "at": member.paid_at} for member in
                     Member.objects.filter(paid_at__isnull=False).select_related("team").order_by("-paid_at")[:6])

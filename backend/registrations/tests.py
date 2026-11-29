@@ -208,3 +208,26 @@ class RegistrationTests(APITestCase):
         self.assertEqual(team.status, "approved")
         self.client.post(url, {"team": team.pk, "action": "pay_team"})
         self.assertEqual(team.members.filter(paid_at__isnull=False).count(), 4)
+
+    def test_individual_registration_and_assignment(self):
+        from django.contrib.auth import get_user_model
+        payload = deepcopy(self.payload)
+        payload.update(team_size=1, team_name="", members=[])
+        payload["leader"]["student_id"] = "10000009"
+        response = self.client.post(self.url, payload, format="json")
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["roster_status"], "awaiting_assignment")
+        solo = Team.objects.get(name_key__startswith=Team.SOLO_PREFIX)
+        self.payload["team_size"] = 3
+        self.payload["members"].pop()
+        self.assertEqual(self.client.post(self.url, self.payload, format="json").status_code, 201)
+        team = Team.objects.exclude(pk=solo.pk).get()
+        self.client.force_login(get_user_model().objects.create_superuser("solo-organizer"))
+        url = "/admin/registrations/team/operations/"
+        self.client.post(url, {"team": solo.pk, "action": "pay_team"})
+        self.client.post(url, {"team": team.pk, "action": "assign_individual", "individual": solo.pk, "consent": "on"})
+        self.assertEqual(team.members.count(), 4)
+        self.assertTrue(team.members.get(student_id="10000009").paid_at)
+        solo.refresh_from_db()
+        self.assertTrue(solo.name_key.startswith(Team.ASSIGNED_PREFIX))
+        self.assertEqual(solo.members.count(), 0)

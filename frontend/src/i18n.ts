@@ -1,6 +1,14 @@
 import { createContext, useContext } from 'react'
 export type Language = 'en' | 'ar'
 const arabic: Record<string,string> = {
+  "Register individually": "التسجيل الفردي",
+  "Find me a team": "ساعدوني في إيجاد فريق",
+  "Your Information": "معلوماتك الشخصية",
+  "Enter your own contact and university details.": "أدخل بياناتك الشخصية والجامعية ووسائل التواصل.",
+  "Register on your own. Our organizers will help you join a four-person team.": "سجّل بمفردك، وسيساعدك المنظمون في الانضمام إلى فريق من أربعة أعضاء.",
+  "Your individual registration is received. NAI organizers will contact you to help find your team.": "تم استلام تسجيلك الفردي. سيتواصل معك منظمو ناي لمساعدتك في إيجاد فريق.",
+  "I agree to participate in NAI MINDCLASH and allow the organizers to use my information to arrange a team and contact me.": "أوافق على المشاركة وعلى استخدام بياناتي لترتيب انضمامي إلى فريق والتواصل معي.",
+  "I understand the organizers may contact me via WhatsApp about my team and event details.": "أعلم أن المنظمين قد يتواصلون معي عبر واتساب بخصوص فريقي وتفاصيل الفعالية.",
   "Team Registration": "تسجيل الفريق",
   "Register your team for NAI MINDCLASH. Your next challenge starts here.": "سجّل فريقك في NAI MINDCLASH. تحدّيك القادم يبدأ من هنا.",
   "University Tech Competition": "مسابقة تكنولوجية جامعية",
