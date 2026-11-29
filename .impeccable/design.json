@@ -1,0 +1,576 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T15:38:07.996352+00:00",
+  "title": "Design System: NAI MINDCLASH",
+  "extensions": {
+    "colorMeta": {
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "tonalRamp": [
+          "oklch(15% 0.01753 296.64)",
+          "oklch(26% 0.01753 296.64)",
+          "oklch(38% 0.01753 296.64)",
+          "oklch(49% 0.01753 296.64)",
+          "oklch(61% 0.01753 296.64)",
+          "oklch(72% 0.01753 296.64)",
+          "oklch(84% 0.01753 296.64)",
+          "oklch(95% 0.01753 296.64)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "tonalRamp": [
+          "oklch(15% 0.03676 294.37)",
+          "oklch(26% 0.03676 294.37)",
+          "oklch(38% 0.03676 294.37)",
+          "oklch(49% 0.03676 294.37)",
+          "oklch(61% 0.03676 294.37)",
+          "oklch(72% 0.03676 294.37)",
+          "oklch(84% 0.03676 294.37)",
+          "oklch(95% 0.03676 294.37)"
+        ]
+      },
+      "purple": {
+        "role": "primary",
+        "displayName": "Purple",
+        "tonalRamp": [
+          "oklch(15% 0.15122 305.47)",
+          "oklch(26% 0.15122 305.47)",
+          "oklch(38% 0.15122 305.47)",
+          "oklch(49% 0.15122 305.47)",
+          "oklch(61% 0.15122 305.47)",
+          "oklch(72% 0.15122 305.47)",
+          "oklch(84% 0.15122 305.47)",
+          "oklch(95% 0.15122 305.47)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "tonalRamp": [
+          "oklch(15% 0.05583 300.69)",
+          "oklch(26% 0.05583 300.69)",
+          "oklch(38% 0.05583 300.69)",
+          "oklch(49% 0.05583 300.69)",
+          "oklch(61% 0.05583 300.69)",
+          "oklch(72% 0.05583 300.69)",
+          "oklch(84% 0.05583 300.69)",
+          "oklch(95% 0.05583 300.69)"
+        ]
+      },
+      "error": {
+        "role": "neutral",
+        "displayName": "Error",
+        "tonalRamp": [
+          "oklch(15% 0.09440 11.09)",
+          "oklch(26% 0.09440 11.09)",
+          "oklch(38% 0.09440 11.09)",
+          "oklch(49% 0.09440 11.09)",
+          "oklch(61% 0.09440 11.09)",
+          "oklch(72% 0.09440 11.09)",
+          "oklch(84% 0.09440 11.09)",
+          "oklch(95% 0.09440 11.09)"
+        ]
+      },
+      "page-bg": {
+        "role": "neutral",
+        "displayName": "Page Bg",
+        "tonalRamp": [
+          "oklch(15% 0.02944 282.50)",
+          "oklch(26% 0.02944 282.50)",
+          "oklch(38% 0.02944 282.50)",
+          "oklch(49% 0.02944 282.50)",
+          "oklch(61% 0.02944 282.50)",
+          "oklch(72% 0.02944 282.50)",
+          "oklch(84% 0.02944 282.50)",
+          "oklch(95% 0.02944 282.50)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "tonalRamp": [
+          "oklch(15% 0.00000 0.00)",
+          "oklch(26% 0.00000 0.00)",
+          "oklch(38% 0.00000 0.00)",
+          "oklch(49% 0.00000 0.00)",
+          "oklch(61% 0.00000 0.00)",
+          "oklch(72% 0.00000 0.00)",
+          "oklch(84% 0.00000 0.00)",
+          "oklch(95% 0.00000 0.00)"
+        ]
+      },
+      "focus-ring": {
+        "role": "primary",
+        "displayName": "Focus Ring",
+        "tonalRamp": [
+          "oklch(15% 0.10783 308.53)",
+          "oklch(26% 0.10783 308.53)",
+          "oklch(38% 0.10783 308.53)",
+          "oklch(49% 0.10783 308.53)",
+          "oklch(61% 0.10783 308.53)",
+          "oklch(72% 0.10783 308.53)",
+          "oklch(84% 0.10783 308.53)",
+          "oklch(95% 0.10783 308.53)"
+        ]
+      },
+      "panel-border": {
+        "role": "neutral",
+        "displayName": "Panel Border",
+        "tonalRamp": [
+          "oklch(15% 0.09425 302.38)",
+          "oklch(26% 0.09425 302.38)",
+          "oklch(38% 0.09425 302.38)",
+          "oklch(49% 0.09425 302.38)",
+          "oklch(61% 0.09425 302.38)",
+          "oklch(72% 0.09425 302.38)",
+          "oklch(84% 0.09425 302.38)",
+          "oklch(95% 0.09425 302.38)"
+        ]
+      },
+      "section-border": {
+        "role": "neutral",
+        "displayName": "Section Border",
+        "tonalRamp": [
+          "oklch(15% 0.08307 298.43)",
+          "oklch(26% 0.08307 298.43)",
+          "oklch(38% 0.08307 298.43)",
+          "oklch(49% 0.08307 298.43)",
+          "oklch(61% 0.08307 298.43)",
+          "oklch(72% 0.08307 298.43)",
+          "oklch(84% 0.08307 298.43)",
+          "oklch(95% 0.08307 298.43)"
+        ]
+      },
+      "section-border-active": {
+        "role": "neutral",
+        "displayName": "Section Border Active",
+        "tonalRamp": [
+          "oklch(15% 0.10090 303.91)",
+          "oklch(26% 0.10090 303.91)",
+          "oklch(38% 0.10090 303.91)",
+          "oklch(49% 0.10090 303.91)",
+          "oklch(61% 0.10090 303.91)",
+          "oklch(72% 0.10090 303.91)",
+          "oklch(84% 0.10090 303.91)",
+          "oklch(95% 0.10090 303.91)"
+        ]
+      },
+      "field-border": {
+        "role": "neutral",
+        "displayName": "Field Border",
+        "tonalRamp": [
+          "oklch(15% 0.04615 305.34)",
+          "oklch(26% 0.04615 305.34)",
+          "oklch(38% 0.04615 305.34)",
+          "oklch(49% 0.04615 305.34)",
+          "oklch(61% 0.04615 305.34)",
+          "oklch(72% 0.04615 305.34)",
+          "oklch(84% 0.04615 305.34)",
+          "oklch(95% 0.04615 305.34)"
+        ]
+      },
+      "field-border-hover": {
+        "role": "neutral",
+        "displayName": "Field Border Hover",
+        "tonalRamp": [
+          "oklch(15% 0.06822 306.94)",
+          "oklch(26% 0.06822 306.94)",
+          "oklch(38% 0.06822 306.94)",
+          "oklch(49% 0.06822 306.94)",
+          "oklch(61% 0.06822 306.94)",
+          "oklch(72% 0.06822 306.94)",
+          "oklch(84% 0.06822 306.94)",
+          "oklch(95% 0.06822 306.94)"
+        ]
+      },
+      "field-border-focus": {
+        "role": "primary",
+        "displayName": "Field Border Focus",
+        "tonalRamp": [
+          "oklch(15% 0.15950 304.41)",
+          "oklch(26% 0.15950 304.41)",
+          "oklch(38% 0.15950 304.41)",
+          "oklch(49% 0.15950 304.41)",
+          "oklch(61% 0.15950 304.41)",
+          "oklch(72% 0.15950 304.41)",
+          "oklch(84% 0.15950 304.41)",
+          "oklch(95% 0.15950 304.41)"
+        ]
+      },
+      "field-focus-bg": {
+        "role": "neutral",
+        "displayName": "Field Focus Bg",
+        "tonalRamp": [
+          "oklch(15% 0.04986 292.88)",
+          "oklch(26% 0.04986 292.88)",
+          "oklch(38% 0.04986 292.88)",
+          "oklch(49% 0.04986 292.88)",
+          "oklch(61% 0.04986 292.88)",
+          "oklch(72% 0.04986 292.88)",
+          "oklch(84% 0.04986 292.88)",
+          "oklch(95% 0.04986 292.88)"
+        ]
+      },
+      "field-text": {
+        "role": "neutral",
+        "displayName": "Field Text",
+        "tonalRamp": [
+          "oklch(15% 0.02215 302.94)",
+          "oklch(26% 0.02215 302.94)",
+          "oklch(38% 0.02215 302.94)",
+          "oklch(49% 0.02215 302.94)",
+          "oklch(61% 0.02215 302.94)",
+          "oklch(72% 0.02215 302.94)",
+          "oklch(84% 0.02215 302.94)",
+          "oklch(95% 0.02215 302.94)"
+        ]
+      },
+      "field-placeholder": {
+        "role": "neutral",
+        "displayName": "Field Placeholder",
+        "tonalRamp": [
+          "oklch(15% 0.03321 299.51)",
+          "oklch(26% 0.03321 299.51)",
+          "oklch(38% 0.03321 299.51)",
+          "oklch(49% 0.03321 299.51)",
+          "oklch(61% 0.03321 299.51)",
+          "oklch(72% 0.03321 299.51)",
+          "oklch(84% 0.03321 299.51)",
+          "oklch(95% 0.03321 299.51)"
+        ]
+      },
+      "label": {
+        "role": "neutral",
+        "displayName": "Label",
+        "tonalRamp": [
+          "oklch(15% 0.02065 301.14)",
+          "oklch(26% 0.02065 301.14)",
+          "oklch(38% 0.02065 301.14)",
+          "oklch(49% 0.02065 301.14)",
+          "oklch(61% 0.02065 301.14)",
+          "oklch(72% 0.02065 301.14)",
+          "oklch(84% 0.02065 301.14)",
+          "oklch(95% 0.02065 301.14)"
+        ]
+      },
+      "required": {
+        "role": "neutral",
+        "displayName": "Required",
+        "tonalRamp": [
+          "oklch(15% 0.13665 5.22)",
+          "oklch(26% 0.13665 5.22)",
+          "oklch(38% 0.13665 5.22)",
+          "oklch(49% 0.13665 5.22)",
+          "oklch(61% 0.13665 5.22)",
+          "oklch(72% 0.13665 5.22)",
+          "oklch(84% 0.13665 5.22)",
+          "oklch(95% 0.13665 5.22)"
+        ]
+      },
+      "secondary-bg": {
+        "role": "primary",
+        "displayName": "Secondary Bg",
+        "tonalRamp": [
+          "oklch(15% 0.12273 307.82 / 0.2510)",
+          "oklch(26% 0.12273 307.82 / 0.2510)",
+          "oklch(38% 0.12273 307.82 / 0.2510)",
+          "oklch(49% 0.12273 307.82 / 0.2510)",
+          "oklch(61% 0.12273 307.82 / 0.2510)",
+          "oklch(72% 0.12273 307.82 / 0.2510)",
+          "oklch(84% 0.12273 307.82 / 0.2510)",
+          "oklch(95% 0.12273 307.82 / 0.2510)"
+        ]
+      },
+      "secondary-bg-hover": {
+        "role": "primary",
+        "displayName": "Secondary Bg Hover",
+        "tonalRamp": [
+          "oklch(15% 0.14427 306.39 / 0.5020)",
+          "oklch(26% 0.14427 306.39 / 0.5020)",
+          "oklch(38% 0.14427 306.39 / 0.5020)",
+          "oklch(49% 0.14427 306.39 / 0.5020)",
+          "oklch(61% 0.14427 306.39 / 0.5020)",
+          "oklch(72% 0.14427 306.39 / 0.5020)",
+          "oklch(84% 0.14427 306.39 / 0.5020)",
+          "oklch(95% 0.14427 306.39 / 0.5020)"
+        ]
+      },
+      "secondary-text": {
+        "role": "primary",
+        "displayName": "Secondary Text",
+        "tonalRamp": [
+          "oklch(15% 0.03728 308.02)",
+          "oklch(26% 0.03728 308.02)",
+          "oklch(38% 0.03728 308.02)",
+          "oklch(49% 0.03728 308.02)",
+          "oklch(61% 0.03728 308.02)",
+          "oklch(72% 0.03728 308.02)",
+          "oklch(84% 0.03728 308.02)",
+          "oklch(95% 0.03728 308.02)"
+        ]
+      },
+      "progress-track": {
+        "role": "neutral",
+        "displayName": "Progress Track",
+        "tonalRamp": [
+          "oklch(15% 0.05597 294.70)",
+          "oklch(26% 0.05597 294.70)",
+          "oklch(38% 0.05597 294.70)",
+          "oklch(49% 0.05597 294.70)",
+          "oklch(61% 0.05597 294.70)",
+          "oklch(72% 0.05597 294.70)",
+          "oklch(84% 0.05597 294.70)",
+          "oklch(95% 0.05597 294.70)"
+        ]
+      },
+      "progress-filled": {
+        "role": "primary",
+        "displayName": "Progress Filled",
+        "tonalRamp": [
+          "oklch(15% 0.13701 306.72)",
+          "oklch(26% 0.13701 306.72)",
+          "oklch(38% 0.13701 306.72)",
+          "oklch(49% 0.13701 306.72)",
+          "oklch(61% 0.13701 306.72)",
+          "oklch(72% 0.13701 306.72)",
+          "oklch(84% 0.13701 306.72)",
+          "oklch(95% 0.13701 306.72)"
+        ]
+      },
+      "dialog-bg": {
+        "role": "neutral",
+        "displayName": "Dialog Bg",
+        "tonalRamp": [
+          "oklch(15% 0.03911 294.32)",
+          "oklch(26% 0.03911 294.32)",
+          "oklch(38% 0.03911 294.32)",
+          "oklch(49% 0.03911 294.32)",
+          "oklch(61% 0.03911 294.32)",
+          "oklch(72% 0.03911 294.32)",
+          "oklch(84% 0.03911 294.32)",
+          "oklch(95% 0.03911 294.32)"
+        ]
+      },
+      "dialog-text": {
+        "role": "neutral",
+        "displayName": "Dialog Text",
+        "tonalRamp": [
+          "oklch(15% 0.03267 305.33)",
+          "oklch(26% 0.03267 305.33)",
+          "oklch(38% 0.03267 305.33)",
+          "oklch(49% 0.03267 305.33)",
+          "oklch(61% 0.03267 305.33)",
+          "oklch(72% 0.03267 305.33)",
+          "oklch(84% 0.03267 305.33)",
+          "oklch(95% 0.03267 305.33)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Receipt display",
+        "purpose": "Receipt heading; desktop scale with mobile override."
+      },
+      "headline": {
+        "displayName": "Registration headline",
+        "purpose": "The main form heading."
+      },
+      "title": {
+        "displayName": "Section title",
+        "purpose": "Numbered form section headings."
+      },
+      "body": {
+        "displayName": "Descriptive body",
+        "purpose": "Sidebar descriptive copy."
+      },
+      "label": {
+        "displayName": "Field label",
+        "purpose": "Persistent field labels."
+      },
+      "field": {
+        "displayName": "Field value",
+        "purpose": "Standard desktop input values and secondary buttons."
+      },
+      "action": {
+        "displayName": "Primary action",
+        "purpose": "The full-width registration action."
+      }
+    },
+    "shadows": [
+      {
+        "name": "registration-panel",
+        "value": "inset 0 1px 9px #bda2ef40, inset 0 -1px 5px #af8ed82e, 0 18px 70px #0000004d",
+        "purpose": "Inset glass highlights and main panel separation."
+      },
+      {
+        "name": "section",
+        "value": "inset 0 1px 2px #b6a4d726, 0 5px 16px #04030a1a",
+        "purpose": "Low elevation within the registration panel."
+      },
+      {
+        "name": "primary-action",
+        "value": "inset 0 2px 8px #e3bdff88, inset 0 -3px 9px #a06aeb4d, 0 7px 26px #7236bc39",
+        "purpose": "Registration action at rest."
+      },
+      {
+        "name": "primary-action-hover",
+        "value": "inset 0 2px 8px #e3bdff88, 0 10px 30px #9a4fed54",
+        "purpose": "Hover glow paired with brightness and a 2px lift."
+      },
+      {
+        "name": "field-focus",
+        "value": "0 0 0 3px #a875ed18",
+        "purpose": "Focus-within ring accompanying the field border change."
+      },
+      {
+        "name": "dialog",
+        "value": "0 22px 100px #0008",
+        "purpose": "Privacy modal separation over the dimmed backdrop."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Existing --ease token; used by panel arrival."
+      },
+      {
+        "name": "panel-arrive",
+        "value": "panel-arrive 1s var(--ease) both",
+        "purpose": "From opacity .65, translateY(12px), blur(2px) to opacity 1, translateY(0), blur(0)."
+      },
+      {
+        "name": "checkbox-state",
+        "value": "background .18s, border-color .18s",
+        "purpose": "Checkbox state transitions."
+      },
+      {
+        "name": "field-state",
+        "value": "border-color .2s, background .2s, box-shadow .2s",
+        "purpose": "Field hover and focus changes."
+      },
+      {
+        "name": "action-state",
+        "value": "box-shadow .2s, filter .2s, transform .2s",
+        "purpose": "Primary button hover and active response."
+      },
+      {
+        "name": "section-state",
+        "value": "border-color .25s",
+        "purpose": "Active section border emphasis."
+      },
+      {
+        "name": "marker-state",
+        "value": "background .3s, border-color .3s",
+        "purpose": "Timeline marker state changes."
+      },
+      {
+        "name": "progress-state",
+        "value": "background .35s, box-shadow .35s",
+        "purpose": "Filled progress segments."
+      },
+      {
+        "name": "loading",
+        "value": "spin 1s linear infinite",
+        "purpose": "A full 360-degree loading rotation."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation-duration: .01ms; animation-iteration-count: 1; transition-duration: .01ms; scroll-behavior: auto",
+        "purpose": "Applied under prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-desktop",
+        "value": "1190px"
+      },
+      {
+        "name": "wrapped-header",
+        "value": "1080px"
+      },
+      {
+        "name": "mobile",
+        "value": "760px"
+      },
+      {
+        "name": "stacked-fields",
+        "value": "540px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary registration button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The form submission action, with hover, active, disabled, focus and reduced-motion states.",
+      "html": "<button class=\"ds-register-button\" type=\"button\"><svg width=\"23\" height=\"23\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m22 2-7 20-4-9-9-4Z\"/><path d=\"M22 2 11 13\"/></svg><span>Register Your Team</span><svg class=\"ds-submit-arrow\" width=\"23\" height=\"23\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></button>",
+      "css": ".ds-register-button { position: relative; display: flex; justify-content: center; gap: 13px; align-items: center; width: 100%; min-height: 52px; padding: 13px 24px; border-radius: 13px; border: 1px solid #d5acff; color: #fff; background: linear-gradient(110deg, #8d62f3 0%, #633cbd 32%, #6c34bf 73%, #ab54eb 100%); box-shadow: inset 0 2px 8px #e3bdff88, inset 0 -3px 9px #a06aeb4d, 0 7px 26px #7236bc39; font-size: 1.09rem; font-weight: 650; letter-spacing: -.015em; transition: box-shadow .2s, filter .2s, transform .2s; }\n.ds-register-button:not(:disabled):hover { filter: brightness(1.13); transform: translateY(-2px); box-shadow: inset 0 2px 8px #e3bdff88, 0 10px 30px #9a4fed54; }\n.ds-register-button:not(:disabled):active { transform: translateY(0); }\n.ds-register-button:disabled { opacity: .6; }\n.ds-submit-arrow { margin-left: 9px; transition: transform .2s; }\n.ds-register-button:hover .ds-submit-arrow { transform: translateX(4px); }\n.ds-register-button { font-family: Inter, \"Segoe UI\", sans-serif; cursor: pointer; touch-action: manipulation; }\n.ds-register-button svg { flex-shrink: 0; }\n.ds-register-button:disabled { cursor: not-allowed; }\n.ds-register-button:focus-visible { outline: 2px solid #ddb6ff; outline-offset: 4px; }\n@media (max-width: 760px) { .ds-register-button { font-size: 1rem; padding-inline: 12px; gap: 9px; } }\n@media (max-width: 480px) { .ds-register-button { font-size: .95rem; gap: 9px; border-radius: 10px; } .ds-register-button > svg { width: 20px; } .ds-submit-arrow { margin-left: 0; } }\n@media (prefers-reduced-motion: reduce) { .ds-register-button, .ds-submit-arrow { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The quieter bordered action used for copying the receipt reference and acknowledging the privacy dialog.",
+      "html": "<button class=\"ds-secondary-button\" type=\"button\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/></svg>Copy reference</button>",
+      "css": ".ds-secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #69408a40; border: 1px solid #9b70bf; color: #f2e5ff; padding: 10px 16px; border-radius: 8px; font-size: .9375rem; transition: background .2s; }\n.ds-secondary-button:hover { background: #74449e80; }\n.ds-secondary-button { font-family: Inter, \"Segoe UI\", sans-serif; cursor: pointer; touch-action: manipulation; }\n.ds-secondary-button:focus-visible { outline: 2px solid #ddb6ff; outline-offset: 4px; }\n@media (prefers-reduced-motion: reduce) { .ds-secondary-button { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }"
+    },
+    {
+      "name": "Labeled team-name field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "An icon-leading required text field; source hover, focus, error styling and mobile sizing are included.",
+      "html": "<div class=\"ds-field\"><label for=\"ds-team-name\">Team Name <span class=\"ds-required\" aria-hidden=\"true\">*</span></label><div class=\"ds-field-control\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/></svg><input id=\"ds-team-name\" name=\"team_name\" type=\"text\" placeholder=\"e.g. CodeStorm\" maxlength=\"80\" required autocomplete=\"off\" dir=\"auto\"></div></div>",
+      "css": ".ds-field { min-width: 0; }\n.ds-field label, .ds-field-label { display: block; font-size: .78rem; font-weight: 600; line-height: 1.5; margin-bottom: 5px; color: #f1ecfb; }\n.ds-required { color: #fc8da8; margin-left: 2px; }\n.ds-field-control { position: relative; display: flex; align-items: center; min-height: 46px; border: 1px solid #71627f; border-radius: 8px; background: linear-gradient(110deg, #1d1d31c4, #26253776); transition: border-color .2s, background .2s, box-shadow .2s; }\n.ds-field-control:hover { border-color: #b49ecb; }\n.ds-field-control:focus-within { border-color: #c592ff; background: #26203b; box-shadow: 0 0 0 3px #a875ed18; }\n.ds-field-control > svg:first-child { color: #d7cfe7; position: absolute; left: 11px; pointer-events: none; width: 17px; }\n.ds-field-control input, .ds-field-control select { width: 100%; min-width: 0; height: 44px; padding: 0 10px 0 37px; border: 0; outline: 0; border-radius: inherit; color: #f5efff; background: transparent; font-size: .9375rem; line-height: normal; }\n.ds-field-control input::placeholder { color: #b8b1c8; opacity: 1; }\n.ds-field-control input:focus-visible, .ds-field-control select:focus-visible { outline: none; }\n.ds-field-error { font-size: .73rem; color: var(--error); line-height: 1.5; margin: 6px 0 0; }\n.ds-field--error .ds-field-control { border-color: #f18da7; }\n.ds-field { font-family: Inter, \"Segoe UI\", sans-serif; } .ds-field-control input { font-family: inherit; caret-color: #dab2ff; } .ds-field-error { color: var(--error, #ffafb9); }\n@media (max-width: 760px) { .ds-field label { font-size: .75rem; } .ds-field-control input { font-size: .78rem; } }\n@media (max-width: 480px) { .ds-field label { font-size: .79rem; } .ds-field-control { min-height: 44px; } .ds-field-control input { font-size: 1rem; height: 43px; } }\n@media (prefers-reduced-motion: reduce) { .ds-field-control { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }"
+    },
+    {
+      "name": "Numbered section card",
+      "kind": "card",
+      "refersTo": "section-card",
+      "description": "The active section presentation from the continuous four-section form; source active and complete styles are included.",
+      "html": "<div class=\"ds-section-preview\"><section class=\"ds-form-section ds-is-active\" aria-labelledby=\"ds-section-title\"><span class=\"ds-section-step\" aria-label=\"Section 1\">1</span><div class=\"ds-section-heading\"><svg class=\"ds-section-icon\" width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5\"/></svg><div><h2 id=\"ds-section-title\">Team Information</h2><p>Every great challenge starts with a great team.</p></div></div></section></div>",
+      "css": ".ds-form-section { position: relative; min-width: 0; border: 1px solid #5b496e; border-radius: 14px; padding: 17px 20px 19px; background: linear-gradient(125deg, #a092bf13, #45415c0b 45%, #8070a21a); box-shadow: inset 0 1px 2px #b6a4d726, 0 5px 16px #04030a1a; transition: border-color .25s; }\n.ds-form-section.ds-is-active { border-color: #ab83cf; }\n.ds-section-step { position: absolute; top: 15px; left: -49px; display: grid; place-items: center; width: 35px; height: 35px; color: #eee9fc; font-size: 1.05rem; font-weight: 650; background: #1b172b; border: 2px solid #bbabd1; border-radius: 50%; box-shadow: 0 3px 10px #0005; z-index: 1; transition: background .3s, border-color .3s; }\n.ds-is-active .ds-section-step { border-color: #f1d9ff; background: linear-gradient(135deg, #bd68fa, #6d34c2); box-shadow: 0 2px 15px #a655dd7d, inset 0 1px 5px #f5c8ff5e; }\n.ds-is-complete:not(.ds-is-active) .ds-section-step { color: #e3c5ff; border-color: #af80dd; background: #3b245d; }\n.ds-section-heading { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; }\n.ds-section-icon { color: #cf99f9; filter: drop-shadow(0 2px 6px #b37cea30); }\n.ds-section-heading h2 { font-size: 1.15rem; font-weight: 650; letter-spacing: -.023em; line-height: 1.3; margin: 0 0 3px; }\n.ds-section-heading p { color: #cbc4db; font-size: .79rem; line-height: 1.5; margin: 0; }\n.ds-section-preview { padding-left: 49px; } .ds-form-section { font-family: Inter, \"Segoe UI\", sans-serif; color: var(--text, #f5f2ff); }\n@media (min-width: 1450px) { .ds-form-section { padding-top: 20px; padding-bottom: 21px; } .ds-section-heading { margin-bottom: 18px; } }\n@media (max-width: 1190px) { .ds-form-section { padding: 16px; } .ds-section-step { left: -40px; width: 31px; height: 31px; font-size: .93rem; } }\n@media (max-width: 980px) { .ds-section-heading h2 { font-size: 1.08rem; } .ds-section-heading p { font-size: .75rem; } }\n@media (max-width: 760px) { .ds-form-section { padding: 16px 14px; border-radius: 12px; } .ds-section-step { left: -38px; width: 29px; height: 29px; font-size: .83rem; } .ds-section-heading { gap: 10px; margin-bottom: 16px; } .ds-section-heading h2 { font-size: 1.03rem; } .ds-section-heading p { font-size: .71rem; } .ds-section-icon { width: 26px; } }\n@media (max-width: 480px) { .ds-form-section { padding: 15px 12px; } .ds-section-step { width: 26px; height: 26px; left: -32px; top: 16px; border-width: 1.5px; } .ds-section-heading { align-items: flex-start; gap: 9px; } .ds-section-heading h2 { font-size: 1rem; } .ds-section-heading p { font-size: .69rem; } .ds-section-icon { width: 24px; margin-top: 1px; } }\n@media (prefers-reduced-motion: reduce) { .ds-form-section, .ds-section-step { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }"
+    },
+    {
+      "name": "Four-section progress",
+      "kind": "custom",
+      "refersTo": "progress-segment",
+      "description": "An informational indicator showing the active section; it is not an interactive navigation control.",
+      "html": "<div class=\"ds-progress\" role=\"group\" aria-label=\"Section 2 of 4\"><span>Step <strong>2</strong> of 4</span><div class=\"ds-progress-bars\" aria-hidden=\"true\"><span class=\"ds-filled\"></span><span class=\"ds-filled\"></span><span></span><span></span></div></div>",
+      "css": ".ds-progress { width: 172px; margin-left: auto; flex-shrink: 0; padding-left: 9px; }\n.ds-progress > span { font-size: .78rem; color: #ddd5ed; }\n.ds-progress strong { font-weight: 500; }\n.ds-progress-bars { display: flex; gap: 8px; margin-top: 10px; }\n.ds-progress-bars span { height: 5px; border-radius: 8px; flex: 1; background: #393151; border: 1px solid #5d4b78; transition: background .35s, box-shadow .35s; }\n.ds-progress-bars .ds-filled { background: #d1a2ff; border-color: #dfbcff; box-shadow: 0 2px 12px #b261e693; }\n.ds-progress { font-family: Inter, \"Segoe UI\", sans-serif; }\n@media (max-width: 1190px) { .ds-progress { width: 125px; } }\n@media (max-width: 980px) { .ds-progress { display: flex; align-items: center; gap: 16px; width: 100%; padding-left: 0; margin-top: 7px; } .ds-progress > span { flex-shrink: 0; font-size: .7rem; } .ds-progress-bars { flex: 1; margin-top: 0; } }\n@media (prefers-reduced-motion: reduce) { .ds-progress-bars span { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Navy and Violet Glass",
+    "overview": "The user's supplied NAI-MINDCLASH.png is the visual authority: dark navy grounds, luminous violet frames, lavender line icons, the Najah AI Society identity, and a crystalline brain trophy. Inter gives the compact English form a consistent type system. Rounded translucent surfaces separate the form from the ambient orbital artwork.\n\nThis document captures `frontend/src/styles.css` and `frontend/src/App.tsx`; the tokens describe the implementation. Browser visual QA was unavailable, so rendered contrast, desktop/mobile appearance, and fidelity to the reference have not been verified.",
+    "keyCharacteristics": [
+      "Navy backgrounds with layered violet gradients and fine lavender borders.",
+      "A numbered four-section timeline and compact, labeled form controls.",
+      "Supplied society and event imagery; restrained line icons for form meaning.",
+      "Responsive compression followed by a single-column mobile form."
+    ],
+    "rules": [
+      {
+        "name": "State Pairing",
+        "body": "Keep the visible error message with the error border; keep section numbers or completion checks alongside color changes.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "**Do** preserve the supplied Najah AI Society identity, event wordmark, and crystal trophy.",
+      "**Do** retain the navy ground, violet glass layering, lavender borders, and line-icon vocabulary.",
+      "**Do** keep visible labels, linked error text, keyboard focus treatments, and reduced-motion behavior.",
+      "**Do** follow the existing responsive field sizes and breakpoint behavior when adding form content."
+    ],
+    "donts": [
+      "**Don't** turn the informational progress segments or locked roster size into selectable controls.",
+      "**Don't** use color as the only indication of validation or section completion.",
+      "**Don't** present the pending receipt as competition acceptance.",
+      "**Don't** claim rendered contrast or reference fidelity has been verified without browser visual QA."
+    ]
+  }
+}

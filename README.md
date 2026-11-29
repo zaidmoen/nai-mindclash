@@ -1,6 +1,20 @@
 # NAI MINDCLASH
 
-Team registration platform by Najah AI Society. Django REST Framework backend; frontend is intentionally left for Codex.
+Team registration platform by Najah AI Society, with a React + TypeScript frontend and Django REST Framework backend. Every team has exactly **4 people: one leader and three members**.
+
+## Frontend (Windows PowerShell)
+
+Start the backend below, then in a second terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://127.0.0.1:5173/. Vite forwards `/api` requests to Django on port 8000. The UI checks registration availability, validates every participant, shows API errors next to fields, and displays a receipt only after the server confirms registration. It does not save participant details in browser storage.
+
+Build for production with `npm run build` inside `frontend`. Serve `frontend/dist` with `/api/v1` reverse-proxied to Django, or set `VITE_API_BASE_URL` at build time to your backend's full HTTPS API base URL and configure that frontend origin in Django CORS settings.
 
 ## Quick start (Windows PowerShell)
 
@@ -20,7 +34,9 @@ Organizer dashboard: http://127.0.0.1:8000/admin/
 
 ## Frontend integration
 
-Read [API contract](backend/API.md). Use a separate frontend directory. Do not store student records in localStorage or expose organizer APIs. Fetch team limits from the config endpoint. Submit only once, after consent. Display server validation and conflict responses.
+Read [API contract](backend/API.md). Frontend source is in `frontend/`. Team size is fixed at four in both the frontend and API, including when a client alters the request. Do not store student records in localStorage or expose organizer APIs. Fetch availability and team limits from the config endpoint. Submit only once, after consent. Display server validation and conflict responses.
+
+The visual identity is based on the user-supplied `NAI-MINDCLASH.png`; asset origins are documented in `frontend/ASSETS.md`. Before event launch, provide the official organizer contact and retention period for the privacy notice.
 
 ## Organizer features
 

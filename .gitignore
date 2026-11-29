@@ -10,3 +10,5 @@ staticfiles/
 .pytest_cache/
 node_modules/
 dist/
+*.tsbuildinfo
+.impeccable/review/

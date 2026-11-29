@@ -17,7 +17,7 @@ Content-Type: application/json
 ```json
 {
   "team_name": "Example Team",
-  "team_size": 3,
+  "team_size": 4,
   "leader": {
     "full_name": "Example Leader",
     "student_id": "10000001",
@@ -38,6 +38,12 @@ Content-Type: application/json
       "student_id": "10000003",
       "major": "Computer Engineering",
       "whatsapp": "+970590000003"
+    },
+    {
+      "full_name": "Example Member C",
+      "student_id": "10000004",
+      "major": "Mathematics",
+      "whatsapp": "+970590000004"
     }
   ],
   "consent": true,
@@ -45,7 +51,7 @@ Content-Type: application/json
 }
 ```
 
-team_size includes leader. Default 3–5; read config dynamically. Academic year is numeric (1–10); student IDs are strings of 6–12 digits. Majors are free text. Use international WhatsApp format; local 059/056 numbers normalize to +970. Both confirmations are required. Consent text should explicitly say all members agreed to participation and collection/use of their contact details for event organization. Show a separate event privacy notice with organizer contact and retention details.
+team_size includes the leader and must be exactly **4**. `members` must contain exactly **3** entries. The config endpoint returns `min_team_size: 4` and `max_team_size: 4`; these event rules cannot be changed through environment variables. Academic year is numeric (1–10); student IDs are strings of 6–12 digits. Majors are free text. Use international WhatsApp format; local 059/056 numbers normalize to +970. Both confirmations are required. Consent text should explicitly say all members agreed to participation and collection/use of their contact details for event organization. Show a separate event privacy notice with organizer contact and retention details.
 
 ## Success (201)
 
@@ -53,7 +59,7 @@ team_size includes leader. Default 3–5; read config dynamically. Academic year
 {
   "registration_code": "MC-0123456789ABCDEF0123456789ABCDEF",
   "team_name": "Example Team",
-  "team_size": 3,
+  "team_size": 4,
   "status": "pending",
   "message": "Your registration has been received."
 }

@@ -56,9 +56,9 @@ class LeaderSerializer(MemberSerializer):
 
 class RegistrationSerializer(serializers.Serializer):
     team_name = serializers.CharField(max_length=80)
-    team_size = serializers.IntegerField(min_value=2, max_value=20)
+    team_size = serializers.IntegerField(min_value=4, max_value=4)
     leader = LeaderSerializer()
-    members = MemberSerializer(many=True, max_length=19)
+    members = MemberSerializer(many=True, min_length=3, max_length=3)
     consent = serializers.BooleanField()
     information_accurate = serializers.BooleanField()
 
@@ -71,7 +71,7 @@ class RegistrationSerializer(serializers.Serializer):
     def validate(self, attrs):
         size = attrs["team_size"]
         if not settings.MIN_TEAM_SIZE <= size <= settings.MAX_TEAM_SIZE:
-            raise serializers.ValidationError({"team_size": f"Choose between {settings.MIN_TEAM_SIZE} and {settings.MAX_TEAM_SIZE} members."})
+            raise serializers.ValidationError({"team_size": "A team must have exactly 4 people: one leader and three members."})
         if len(attrs["members"]) != size - 1:
             raise serializers.ValidationError({"members": "Member count must match team_size, including the leader."})
         ids = [attrs["leader"]["student_id"]] + [m["student_id"] for m in attrs["members"]]

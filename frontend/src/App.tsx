@@ -1,0 +1,349 @@
+import { useEffect, useRef, useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
+import {
+  ArrowRight, CalendarDays, Check, CheckCheck, ChevronDown, Copy,
+  Crown, Gift, GraduationCap, IdCard, Info, Layers3, LoaderCircle,
+  LockKeyhole, Mail, MessageCircle, RotateCcw, Send, ShieldCheck,
+  Trophy, UserRound, UsersRound, X, CircleAlert,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+
+type Person = { full_name: string; student_id: string; major: string; whatsapp: string }
+type Leader = Person & { academic_year: string; email: string }
+type RegistrationConfig = { registration_open: boolean; min_team_size: number; max_team_size: number }
+type Receipt = { registration_code: string; team_name: string; team_size: number; status: string }
+type Errors = Record<string, string>
+
+const emptyPerson = (): Person => ({ full_name: '', student_id: '', major: '', whatsapp: '' })
+const emptyLeader = (): Leader => ({ ...emptyPerson(), academic_year: '', email: '' })
+const majors = ['Artificial Intelligence', 'Computer Science', 'Computer Engineering', 'Data Science', 'Information Technology', 'Management Information Systems', 'Cybersecurity', 'Electrical Engineering', 'Mathematics', 'Other']
+const apiBase = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '')
+const normalizePhone = (value: string) => {
+  let phone = value.replace(/[\s().-]/g, '')
+  if (phone.startsWith('00')) phone = `+${phone.slice(2)}`
+  if (/^05[69]\d{7}$/.test(phone)) phone = `+970${phone.slice(1)}`
+  return phone
+}
+
+function Field({ id, label, icon: Icon, error, children }: {
+  id: string; label: string; icon: LucideIcon; error?: string; children: ReactNode
+}) {
+  return <div className={`field${error ? ' field--error' : ''}`}>
+    <label htmlFor={id}>{label} <span className="required" aria-hidden="true">*</span></label>
+    <div className="field-control"><Icon size={18} aria-hidden="true" />{children}</div>
+    {error && <p className="field-error" id={`${id}-error`}>{error}</p>}
+  </div>
+}
+
+function Section({ number, title, description, icon: Icon, active, complete, children, className = '' }: {
+  number: number; title: string; description: string; icon: LucideIcon;
+  active: boolean; complete: boolean; children: ReactNode; className?: string
+}) {
+  return <section id={`registration-section-${number}`} className={`form-section ${active ? 'is-active' : ''} ${complete ? 'is-complete' : ''} ${className}`} aria-labelledby={`section-${number}`}>
+    <span className="section-step" aria-label={`Section ${number}${complete ? ', complete' : ''}`}>{complete ? <Check size={18} /> : number}</span>
+    <div className="section-heading"><Icon className="section-icon" size={30} strokeWidth={1.5} aria-hidden="true" />
+      <div><h2 id={`section-${number}`}>{title}</h2><p>{description}</p></div>
+      {complete && <span className="section-filled"><Check size={13} aria-hidden="true" />Filled</span>}
+    </div>
+    {children}
+  </section>
+}
+
+function BrandSidebar() {
+  return <aside className="brand-sidebar" aria-label="About NAI MINDCLASH">
+    <a className="society-brand" href="#registration" aria-label="Najah AI Society — team registration">
+      <img src="/assets/najah-ai-society.webp" width="232" height="104" alt="NAI · Najah AI Society" />
+    </a>
+    <div className="presents"><span />PRESENTS<span /></div>
+    <div className="event-identity">
+      <img className="event-wordmark" src="/assets/mindclash-wordmark.webp" width="300" height="157" alt="NAI MINDCLASH" />
+      <p className="tagline">Think. Compete. Conquer.</p>
+    </div>
+    <div className="brand-rule" />
+    <p className="event-description">A competitive experience that challenges your mind, teamwork, and problem-solving skills in a unique AI-inspired atmosphere.</p>
+    <div className="trophy-art"><img src="/assets/mindclash-trophy.webp" width="330" height="385" alt="A luminous violet crystal brain trophy with an orbital ring" fetchPriority="high" /></div>
+    <ul className="event-features">
+      {([[Trophy, 'Team Competition'], [Layers3, 'Interactive Challenges'], [UsersRound, 'Build Teamwork'], [Gift, 'Exciting Prizes']] as const).map(([Icon, text]) =>
+        <li key={text}><span className="feature-icon"><Icon size={23} strokeWidth={1.5} aria-hidden="true" /></span><span>{text}</span></li>,
+      )}
+    </ul>
+    <p className="sidebar-footer">Four minds. One team. Endless possibilities.</p>
+  </aside>
+}
+
+function PrivacyDialog({ onClose }: { onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => { dialog.current?.showModal() }, [])
+  return <dialog ref={dialog} className="privacy-dialog" aria-labelledby="privacy-title" onClose={onClose} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
+    <div className="dialog-heading"><ShieldCheck size={27} /><h2 id="privacy-title">Event privacy notice</h2><button type="button" className="icon-button" onClick={() => dialog.current?.close()} aria-label="Close privacy notice"><X size={20} /></button></div>
+    <p>Najah AI Society collects the information in this form to organize NAI MINDCLASH, review team registrations, and contact participants about the event.</p>
+    <p>Authorized organizers can access your team’s details. Your team leader and members may be contacted via WhatsApp; the leader may also be contacted by email.</p>
+    <p>This form does not save your personal details in browser storage. Registration is subject to organizer approval.</p>
+    <p>For questions about your data, deletion, or the retention period, please contact Najah AI Society through the official channel where you received the event invitation.</p>
+    <button className="secondary-button" type="button" onClick={() => dialog.current?.close()}>Got it</button>
+  </dialog>
+}
+
+export default function App() {
+  const [teamName, setTeamName] = useState('')
+  const [leader, setLeader] = useState<Leader>(emptyLeader)
+  const [members, setMembers] = useState<Person[]>(() => Array.from({ length: 3 }, emptyPerson))
+  const [confirmations, setConfirmations] = useState([false, false, false])
+  const [config, setConfig] = useState<RegistrationConfig | null>(null)
+  const [configError, setConfigError] = useState(false)
+  const [configAttempt, setConfigAttempt] = useState(0)
+  const [errors, setErrors] = useState<Errors>({})
+  const [notice, setNotice] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [retryAt, setRetryAt] = useState(0)
+  const [secondsLeft, setSecondsLeft] = useState(0)
+  const [receipt, setReceipt] = useState<Receipt | null>(null)
+  const [copied, setCopied] = useState(false)
+  const [showPrivacy, setShowPrivacy] = useState(false)
+  const [activeSection, setActiveSection] = useState(1)
+  const submitLock = useRef(false)
+  const formRef = useRef<HTMLFormElement>(null)
+  const receiptRef = useRef<HTMLDivElement>(null)
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setConfigError(false)
+    setConfig(null)
+    const timeout = setTimeout(() => controller.abort(), 12000)
+    fetch(`${apiBase}/registration/config/`, { signal: controller.signal, cache: 'no-store' })
+      .then(async response => {
+        if (!response.ok) throw new Error('config')
+        const result: RegistrationConfig = await response.json()
+        if (typeof result.registration_open !== 'boolean' || result.min_team_size !== 4 || result.max_team_size !== 4) throw new Error('config')
+        setConfig(result)
+      }).catch(() => { if (!cancelled) setConfigError(true) }).finally(() => clearTimeout(timeout))
+    let cancelled = false
+    return () => { cancelled = true; clearTimeout(timeout); controller.abort() }
+  }, [configAttempt])
+
+  useEffect(() => {
+    if (!retryAt) return
+    const tick = () => setSecondsLeft(Math.max(0, Math.ceil((retryAt - Date.now()) / 1000)))
+    tick()
+    const timer = setInterval(tick, 1000)
+    return () => clearInterval(timer)
+  }, [retryAt])
+
+  useEffect(() => {
+    if (receipt) receiptRef.current?.focus()
+  }, [receipt])
+
+  useEffect(() => () => { if (copyTimer.current) clearTimeout(copyTimer.current) }, [])
+
+  const clearError = (path: string) => setErrors(previous => {
+    const next = { ...previous }; delete next[path]; return next
+  })
+  const updateLeader = (key: keyof Leader, value: string) => { setLeader(previous => ({ ...previous, [key]: value })); clearError(`leader.${key}`) }
+  const updateMember = (index: number, key: keyof Person, value: string) => {
+    setMembers(previous => previous.map((member, i) => i === index ? { ...member, [key]: value } : member))
+    clearError(`members.${index}.${key}`)
+  }
+  const completion = [
+    teamName.trim().length > 0,
+    Object.values(leader).every(value => value.trim().length > 0),
+    members.every(member => Object.values(member).every(value => value.trim().length > 0)),
+    confirmations.every(Boolean),
+  ]
+
+  function validate() {
+    const next: Errors = {}
+    const text = (value: string, path: string, name: string, max: number) => {
+      if (!value.trim()) next[path] = `${name} is required.`
+      else if (value.trim().length > max) next[path] = `Use ${max} characters or fewer.`
+      else if (/[\p{Cc}\p{Cf}]/u.test(value)) next[path] = 'Please remove special control characters.'
+    }
+    text(teamName, 'team_name', 'Team name', 80)
+    const ids = new Map<string, string>()
+    const validatePerson = (person: Person, prefix: string) => {
+      text(person.full_name, `${prefix}.full_name`, 'Full name', 120)
+      text(person.major, `${prefix}.major`, 'Major', 120)
+      if (!/^\d{6,12}$/.test(person.student_id.trim())) next[`${prefix}.student_id`] = 'Enter a student ID with 6–12 digits.'
+      else {
+        const existing = ids.get(person.student_id.trim())
+        if (existing) { next[`${prefix}.student_id`] = 'Each teammate needs a different student ID.'; next[existing] = 'Each teammate needs a different student ID.' }
+        ids.set(person.student_id.trim(), `${prefix}.student_id`)
+      }
+      if (!/^\+[1-9]\d{7,14}$/.test(normalizePhone(person.whatsapp))) next[`${prefix}.whatsapp`] = 'Enter a valid WhatsApp number, e.g. +970 59 123 4567.'
+    }
+    validatePerson(leader, 'leader')
+    if (!leader.academic_year) next['leader.academic_year'] = 'Select your academic year.'
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(leader.email.trim())) next['leader.email'] = 'Enter a valid email address.'
+    members.forEach((member, index) => validatePerson(member, `members.${index}`))
+    confirmations.forEach((checked, index) => { if (!checked) next[`confirmation.${index}`] = 'Please confirm before registering.' })
+    return next
+  }
+
+  function focusFirstError(next: Errors) {
+    requestAnimationFrame(() => {
+      const control = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
+      control?.focus()
+      control?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' })
+    })
+    setNotice(`Please check ${Object.keys(next).length === 1 ? 'the highlighted field' : 'the highlighted fields'} and try again.`)
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    if (submitLock.current || !config?.registration_open || secondsLeft > 0) return
+    const next = validate()
+    setErrors(next)
+    setNotice('')
+    if (Object.keys(next).length) { focusFirstError(next); return }
+    submitLock.current = true
+    setSubmitting(true)
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 25000)
+    try {
+      const response = await fetch(`${apiBase}/registrations/`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
+        body: JSON.stringify({
+          team_name: teamName.trim(), team_size: 4,
+          leader: { ...leader, full_name: leader.full_name.trim(), student_id: leader.student_id.trim(), email: leader.email.trim(), academic_year: Number(leader.academic_year), whatsapp: normalizePhone(leader.whatsapp) },
+          members: members.map(member => ({ ...member, full_name: member.full_name.trim(), student_id: member.student_id.trim(), whatsapp: normalizePhone(member.whatsapp) })),
+          consent: confirmations[0] && confirmations[2], information_accurate: confirmations[1],
+        }),
+      })
+      const data = await response.json().catch(() => null)
+      if (response.status === 201 && data && typeof data.registration_code === 'string' && typeof data.team_name === 'string' && data.team_size === 4) {
+        setReceipt(data)
+        setTeamName(''); setLeader(emptyLeader()); setMembers(Array.from({ length: 3 }, emptyPerson)); setConfirmations([false, false, false]); setErrors({})
+      } else if (response.status === 400 && data) {
+        const serverErrors: Errors = {}
+        const flatten = (value: unknown, path = '') => {
+          if (Array.isArray(value) && value.every(item => typeof item === 'string')) serverErrors[path] = value.join(' ')
+          else if (value && typeof value === 'object') Object.entries(value).forEach(([key, child]) => flatten(child, path ? `${path}.${key}` : key))
+          else if (typeof value === 'string') serverErrors[path] = value
+        }
+        flatten(data)
+        if (serverErrors.consent) serverErrors['confirmation.0'] = serverErrors.consent
+        if (serverErrors.information_accurate) serverErrors['confirmation.1'] = serverErrors.information_accurate
+        setErrors(serverErrors)
+        focusFirstError(serverErrors)
+        const generalErrors = Object.entries(serverErrors).filter(([key]) => key === 'members' || key === 'non_field_errors' || key === 'team_size')
+        if (generalErrors.length) setNotice(generalErrors.map(([, message]) => message).join(' '))
+      } else if (response.status === 403) {
+        setConfig(previous => previous ? { ...previous, registration_open: false } : previous)
+        setNotice('Registration is now closed. Please contact Najah AI Society for updates.')
+      } else if (response.status === 409) {
+        setNotice('This registration conflicts with an existing team or student. Check your team details or contact the organizers.')
+      } else if (response.status === 429) {
+        const value = response.headers.get('Retry-After') || '60'
+        const delay = /^\d+$/.test(value) ? Number(value) * 1000 : Math.max(1000, Date.parse(value) - Date.now())
+        setRetryAt(Date.now() + (Number.isFinite(delay) ? delay : 60000))
+        setNotice('Too many registration attempts. Please wait before submitting again.')
+      } else {
+        setNotice('We could not confirm your registration. Please contact the organizers before submitting again, as your team may already have been received.')
+      }
+    } catch {
+      setNotice('The connection was interrupted and we could not confirm your registration. Contact the organizers before trying again to avoid a duplicate.')
+    } finally {
+      clearTimeout(timeout); setSubmitting(false); submitLock.current = false
+    }
+  }
+
+  function renderPersonField(prefix: string, person: Person | Leader, key: keyof Leader, label: string, Icon: LucideIcon, placeholder: string, onChange: (value: string) => void) {
+    const id = `${prefix}.${key}`
+    const value = person[key as keyof Person] ?? (person as Leader)[key]
+    const attrs = { id, name: id, required: true, 'aria-invalid': Boolean(errors[id]), 'aria-describedby': errors[id] ? `${id}-error` : undefined, value, onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => onChange(event.target.value) }
+    return <Field id={id} label={label} icon={Icon} error={errors[id]}>
+      {key === 'major' || key === 'academic_year' ? <>
+        <select {...attrs} autoComplete="off"><option value="" disabled>{placeholder}</option>
+          {key === 'major' ? majors.map(major => <option key={major}>{major}</option>) : Array.from({ length: 10 }, (_, index) => <option value={index + 1} key={index}>{index < 5 ? ['First year', 'Second year', 'Third year', 'Fourth year', 'Fifth year'][index] : `Year ${index + 1}`}</option>)}
+        </select><ChevronDown className="select-chevron" size={16} aria-hidden="true" />
+      </> : <input {...attrs} placeholder={placeholder} type={key === 'email' ? 'email' : key === 'whatsapp' ? 'tel' : 'text'} inputMode={key === 'student_id' ? 'numeric' : undefined} maxLength={key === 'student_id' ? 12 : key === 'full_name' ? 120 : key === 'email' ? 254 : 40} autoComplete={key === 'full_name' ? 'name' : key === 'email' ? 'email' : key === 'whatsapp' ? 'tel' : 'off'} dir={key === 'full_name' ? 'auto' : 'ltr'} />}
+    </Field>
+  }
+
+  const closed = config && !config.registration_open
+  const sectionNames = ['Team details', 'Team leader', 'Team members', 'Confirmation']
+  const navigateToSection = (number: number) => {
+    setActiveSection(number)
+    const section = document.getElementById(`registration-section-${number}`)
+    section?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' })
+    section?.querySelector<HTMLElement>('input, select')?.focus({ preventScroll: true })
+  }
+  return <>
+    <div className="ambient ambient--top" aria-hidden="true" /><div className="ambient ambient--bottom" aria-hidden="true" />
+    <div className="page-shell">
+      <BrandSidebar />
+      <main className="registration-panel" id="registration">
+        {receipt ? <div className="success-state" ref={receiptRef} tabIndex={-1}>
+          <div className="success-icon"><CheckCheck size={44} strokeWidth={1.6} /></div>
+          <p className="success-status">REGISTRATION RECEIVED</p><h1>You’re in the queue,<br /><span>{receipt.team_name}.</span></h1>
+          <p className="success-description">Four minds. One exciting challenge ahead. Your registration is now pending review by the NAI MINDCLASH organizers.</p>
+          <div className="receipt"><span>Your registration reference</span><code>{receipt.registration_code}</code>
+            <button type="button" className="secondary-button" onClick={async () => { try { await navigator.clipboard.writeText(receipt.registration_code); setCopied(true); copyTimer.current = setTimeout(() => setCopied(false), 2500) } catch { setNotice('Copy is unavailable. Please select and copy your reference above.') } }}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? 'Copied' : 'Copy reference'}</button>
+          </div>
+          <p className="success-next"><MessageCircle size={20} />Keep an eye on WhatsApp and your email for updates from the organizers.</p>
+          <p className="receipt-note">Save your reference. This receipt confirms submission; it does not confirm acceptance.</p>
+          {notice && <p role="status">{notice}</p>}
+          <button className="text-button" type="button" onClick={() => { setReceipt(null); setCopied(false); setNotice(''); setActiveSection(1) }}><RotateCcw size={15} />Register another team</button>
+        </div> : <>
+          <header className="registration-header"><div className="header-icon"><UsersRound size={30} strokeWidth={1.5} /></div>
+            <div className="header-copy"><h1>Team Registration</h1><p>Great minds compete together. Build your team.</p></div>
+            <nav className="progress" aria-label="Registration sections"><div className="progress-label"><span>Step <strong>{activeSection}</strong> of 4</span><span>{sectionNames[activeSection - 1]}</span></div><div className="progress-bars">{[1, 2, 3, 4].map(number => <button type="button" key={number} className={`${number === activeSection ? 'is-current' : ''} ${completion[number - 1] ? 'filled' : ''}`} aria-label={`Go to ${sectionNames[number - 1]}${completion[number - 1] ? ', filled' : ''}`} aria-current={number === activeSection ? 'step' : undefined} onClick={() => navigateToSection(number)}><span /></button>)}</div></nav>
+          </header>
+
+          {(configError || closed || notice) && <div className="notice" role="alert"><CircleAlert size={19} /><div>{configError ? <><p>We couldn’t connect to registration. Check your connection and try again.</p><button type="button" className="text-button" onClick={() => setConfigAttempt(previous => previous + 1)}><RotateCcw size={14} />Reconnect</button></> : <p>{closed ? 'Registration is currently closed. Please follow Najah AI Society for updates.' : notice}</p>}</div></div>}
+
+          <form ref={formRef} onSubmit={submit} noValidate>
+            <fieldset className="registration-fields" disabled={submitting}>
+              <div className="form-timeline">
+                <div onFocusCapture={() => setActiveSection(1)}><Section number={1} title="Team Information" description="Every great challenge starts with a great team." icon={Layers3} active={activeSection === 1} complete={completion[0]}>
+                  <div className="team-info-grid"><Field id="team_name" label="Team Name" icon={UsersRound} error={errors.team_name}><input id="team_name" name="team_name" value={teamName} onChange={event => { setTeamName(event.target.value); clearError('team_name') }} placeholder="e.g. CodeStorm" maxLength={80} required aria-invalid={Boolean(errors.team_name)} aria-describedby={errors.team_name ? 'team_name-error' : undefined} autoComplete="off" dir="auto" /></Field>
+                    <div className="team-size"><span className="field-label">Number of Team Members <span className="required" aria-hidden="true">*</span></span><div className="fixed-team-size"><span className="four-people">{[0, 1, 2, 3].map(value => <UserRound key={value} size={17} strokeWidth={1.7} />)}</span><strong>4 members</strong><LockKeyhole size={14} /></div><span className="field-hint">1 team leader + 3 members. A perfect four.</span></div>
+                  </div>
+                </Section></div>
+
+                <div onFocusCapture={() => setActiveSection(2)}><Section number={2} title="Team Leader Information" description="Your team’s main point of contact. Lead the way." icon={Crown} active={activeSection === 2} complete={completion[1]}>
+                  <div className="leader-grid">
+                    {renderPersonField('leader', leader, 'full_name', 'Full Name', UserRound, 'Enter your full name', value => updateLeader('full_name', value))}
+                    {renderPersonField('leader', leader, 'student_id', 'Student ID', IdCard, 'e.g. 12428015', value => updateLeader('student_id', value))}
+                    {renderPersonField('leader', leader, 'major', 'Major (Specialization)', GraduationCap, 'Select your major', value => updateLeader('major', value))}
+                    {renderPersonField('leader', leader, 'academic_year', 'Academic Year', CalendarDays, 'Select your academic year', value => updateLeader('academic_year', value))}
+                    {renderPersonField('leader', leader, 'whatsapp', 'WhatsApp Number', MessageCircle, 'e.g. +970 59 123 4567', value => updateLeader('whatsapp', value))}
+                    {renderPersonField('leader', leader, 'email', 'Email Address', Mail, 'e.g. name@najah.edu', value => updateLeader('email', value))}
+                  </div>
+                </Section></div>
+
+                <div onFocusCapture={() => setActiveSection(3)}><Section number={3} title="Team Members" description="Meet the other three minds behind your team." icon={UsersRound} active={activeSection === 3} complete={completion[2]} className="members-section">
+                  <div className="members-list">{members.map((member, index) => <div className="member-row" key={index} role="group" aria-label={`Member ${index + 2}`}>
+                    <div className="member-badge"><UserRound size={21} strokeWidth={1.5} /><span>Member {index + 2}</span></div>
+                    <div className="member-fields">
+                      {renderPersonField(`members.${index}`, member, 'full_name', 'Full Name', UserRound, 'Full name', value => updateMember(index, 'full_name', value))}
+                      {renderPersonField(`members.${index}`, member, 'student_id', 'Student ID', IdCard, 'e.g. 12428015', value => updateMember(index, 'student_id', value))}
+                      {renderPersonField(`members.${index}`, member, 'major', 'Major', GraduationCap, 'Select major', value => updateMember(index, 'major', value))}
+                      {renderPersonField(`members.${index}`, member, 'whatsapp', 'WhatsApp', MessageCircle, '+970 59 123 4567', value => updateMember(index, 'whatsapp', value))}
+                    </div>
+                  </div>)}</div>
+                  <div className="roster-note"><Info size={14} /><span>Your team is complete with exactly 4 people, including the leader.</span></div>
+                </Section></div>
+
+                <div onFocusCapture={() => setActiveSection(4)}><Section number={4} title="Final Confirmation" description="One last check before the challenge begins." icon={ShieldCheck} active={activeSection === 4} complete={completion[3]}>
+                  <div className="confirmations">{[
+                    'All four team members agree to participate in NAI MINDCLASH and to the collection and use of their details for event organization.',
+                    'I confirm that all submitted information is accurate and complete.',
+                    'I understand that organizers will contact the team leader and members via WhatsApp about event details and updates.',
+                  ].map((label, index) => <div className="confirmation-item" key={index}><label className={`checkbox-label ${errors[`confirmation.${index}`] ? 'checkbox-label--error' : ''}`}><input id={`confirmation.${index}`} type="checkbox" checked={confirmations[index]} onChange={event => { setConfirmations(previous => previous.map((checked, i) => i === index ? event.target.checked : checked)); clearError(`confirmation.${index}`) }} required aria-invalid={Boolean(errors[`confirmation.${index}`])} aria-describedby={errors[`confirmation.${index}`] ? `confirmation-${index}-error` : undefined} /><span>{label} <span className="required" aria-hidden="true">*</span></span></label>{errors[`confirmation.${index}`] && <p className="field-error" id={`confirmation-${index}-error`}>{errors[`confirmation.${index}`]}</p>}</div>)}</div>
+                </Section></div>
+              </div>
+              <div className="submit-area"><button className="register-button" type="submit" disabled={submitting || !config?.registration_open || secondsLeft > 0}>
+                {submitting || (!config && !configError) ? <LoaderCircle className="spin" size={23} /> : <Send size={23} strokeWidth={1.6} />}
+                <span>{submitting ? 'Registering your team…' : secondsLeft > 0 ? `Try again in ${secondsLeft}s` : closed ? 'Registration closed' : !config && !configError ? 'Connecting to registration…' : 'Register Your Team'}</span><ArrowRight className="submit-arrow" size={23} />
+              </button><p className="submit-note"><LockKeyhole size={12} />Your next challenge starts with one click.</p></div>
+            </fieldset>
+          </form>
+          <footer className="panel-footer"><span>Made for curious minds. By Najah AI Society.</span><button className="text-button" type="button" onClick={() => setShowPrivacy(true)}><ShieldCheck size={13} />Privacy notice</button></footer>
+        </>}
+      </main>
+    </div>
+    <footer className="page-footer">NAI MINDCLASH <span>·</span> Think. Compete. Conquer.</footer>
+    {showPrivacy && <PrivacyDialog onClose={() => setShowPrivacy(false)} />}
+  </>
+}

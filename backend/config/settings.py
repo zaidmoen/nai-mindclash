@@ -85,10 +85,8 @@ if flag("TRUST_PROXY"):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 DATA_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024
 REGISTRATION_OPEN = flag("REGISTRATION_OPEN", "1")
-MIN_TEAM_SIZE = int(os.getenv("MIN_TEAM_SIZE", "3"))
-MAX_TEAM_SIZE = int(os.getenv("MAX_TEAM_SIZE", "5"))
-if not 2 <= MIN_TEAM_SIZE <= MAX_TEAM_SIZE <= 20:
-    raise ImproperlyConfigured("Team size must be between 2 and 20.")
+# MINDCLASH requires one leader and exactly three additional members.
+MIN_TEAM_SIZE = MAX_TEAM_SIZE = 4
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
