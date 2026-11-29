@@ -1,0 +1,7 @@
+{% extends "admin/index.html" %}
+{% block content %}
+{% if perms.registrations.view_team and perms.registrations.view_member %}
+<div style="padding:20px;margin-bottom:20px;border:1px solid var(--hairline-color);border-radius:12px"><h2>NAI MINDCLASH Operations</h2><p>Manage teams, missing members and fee confirmations.</p><a class="button" href="{% url 'admin:mindclash_operations' %}">Open operations dashboard</a></div>
+{% endif %}
+{{ block.super }}
+{% endblock %}

@@ -1,6 +1,6 @@
 # NAI MINDCLASH
 
-Team registration platform by Najah AI Society, with a React + TypeScript frontend and Django REST Framework backend. Every team has exactly **4 people: one leader and three members**.
+Team registration platform by Najah AI Society, with a React + TypeScript frontend and Django REST Framework backend. Competition teams require **4 people**, but a provisional team of **3** can register and be completed by organizers.
 
 ## Frontend (Windows PowerShell)
 
@@ -34,7 +34,7 @@ Organizer dashboard: http://127.0.0.1:8000/admin/
 
 ## Frontend integration
 
-Read [API contract](backend/API.md). Frontend source is in `frontend/`. Team size is fixed at four in both the frontend and API, including when a client alters the request. Do not store student records in localStorage or expose organizer APIs. Fetch availability and team limits from the config endpoint. Submit only once, after consent. Display server validation and conflict responses.
+Read [API contract](backend/API.md). Frontend source is in `frontend/`. Both frontend and API allow three or four registered members; teams must have four before approval. Do not store student records in localStorage or expose organizer APIs. Fetch availability and team limits from the config endpoint. Submit only once, after consent. Display server validation and conflict responses.
 
 The visual identity is based on the user-supplied `NAI-MINDCLASH.png`; asset origins are documented in `frontend/ASSETS.md`. Before event launch, provide the official organizer contact and retention period for the privacy notice.
 

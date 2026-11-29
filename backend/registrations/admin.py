@@ -9,7 +9,6 @@ from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.html import format_html
-from django.views.decorators.http import require_POST
 from .serializers import MemberSerializer
 from django.db.models import Count, Q
 from django.http import HttpResponse
@@ -151,6 +150,7 @@ class TeamAdmin(admin.ModelAdmin):
             "complete": all_teams.filter(total_members=4).count(),
             "paid": Member.objects.filter(paid_at__isnull=False).count(),
             "fully_paid": all_teams.filter(total_members=4, paid_count=4).count(),
+            "ready": all_teams.filter(total_members=4, paid_count=4, status=Team.Status.APPROVED).count(),
         }
         teams = all_teams
         query = request.GET.get("q", "").strip()

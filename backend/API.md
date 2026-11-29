@@ -51,7 +51,7 @@ Content-Type: application/json
 }
 ```
 
-team_size includes the leader and must be exactly **4**. `members` must contain exactly **3** entries. The config endpoint returns `min_team_size: 4` and `max_team_size: 4`; these event rules cannot be changed through environment variables. Academic year is numeric (1–10); student IDs are strings of 6–12 digits. Majors are free text. Use international WhatsApp format; local 059/056 numbers normalize to +970. Both confirmations are required. Consent text should explicitly say all members agreed to participation and collection/use of their contact details for event organization. Show a separate event privacy notice with organizer contact and retention details.
+team_size includes the leader and must be **3 or 4**. `members` must contain exactly `team_size - 1` entries. The config endpoint returns `min_team_size: 3`, `max_team_size: 4`, and `target_team_size: 4`. Three-person teams are provisional; four are required to compete. Academic year is numeric (1–10); student IDs are strings of 6–12 digits. Majors are free text. Use international WhatsApp format; local 059/056 numbers normalize to +970. Both confirmations are required. Consent text should explicitly say all members agreed to participation and collection/use of their contact details for event organization. Show a separate event privacy notice with organizer contact and retention details.
 
 ## Success (201)
 

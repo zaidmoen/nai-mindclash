@@ -13,6 +13,7 @@
 <div class="mc-stat"><strong>{{ stats.complete }}</strong><span>Full rosters</span></div>
 <div class="mc-stat"><strong>{{ stats.paid }}</strong><span>Students paid</span></div>
 <div class="mc-stat"><strong>{{ stats.fully_paid }}</strong><span>Fully paid teams</span></div>
+<div class="mc-stat"><strong>{{ stats.ready }}</strong><span>Ready to compete</span></div>
 </div>
 <form method="get" class="mc-filters"><input name="q" value="{{ query }}" placeholder="Team, student ID, name or WhatsApp" aria-label="Search registrations">
 <select name="filter" aria-label="Filter teams"><option value="">All teams</option><option value="missing" {% if mode == 'missing' %}selected{% endif %}>Needs fourth member</option><option value="unpaid" {% if mode == 'unpaid' %}selected{% endif %}>Fees outstanding</option><option value="pending" {% if mode == 'pending' %}selected{% endif %}>Pending approval</option><option value="ready" {% if mode == 'ready' %}selected{% endif %}>Ready to compete</option></select><button type="submit">Filter</button><a href="{% url 'admin:mindclash_operations' %}">Reset</a> · <a href="{% url 'admin:registrations_team_changelist' %}">Bulk actions / CSV export</a></form>
