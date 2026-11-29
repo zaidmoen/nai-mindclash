@@ -51,3 +51,6 @@ Use persistent PostgreSQL via DATABASE_URL, DEBUG=0, a unique random secret key,
 ```bash
 python manage.py test
 ```
+
+## Event operations
+Open http://127.0.0.1:8000/organizers/ and sign in using Django staff credentials. Review teams, search students, complete three-person rosters, approve/reject, confirm fees per student or all currently registered members, undo a mistaken confirmation, and export CSV from Teams. A ready team has 4 members, approval, and 4 fee confirmations. Run migrate after updating. See [Supabase setup](backend/SUPABASE.md).

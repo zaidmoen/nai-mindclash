@@ -11,7 +11,7 @@ import type { LucideIcon } from 'lucide-react'
 type Person = { full_name: string; student_id: string; major: string; whatsapp: string }
 type Leader = Person & { academic_year: string; email: string }
 type RegistrationConfig = { registration_open: boolean; min_team_size: number; max_team_size: number }
-type Receipt = { registration_code: string; team_name: string; team_size: number; status: string }
+type Receipt = { registration_code: string; team_name: string; team_size: number; status: string; missing_members?: number }
 type Errors = Record<string, string>
 
 const emptyPerson = (): Person => ({ full_name: '', student_id: '', major: '', whatsapp: '' })
@@ -87,6 +87,7 @@ function PrivacyDialog({ onClose }: { onClose: () => void }) {
 export default function App() {
   const [teamName, setTeamName] = useState('')
   const [leader, setLeader] = useState<Leader>(emptyLeader)
+  const [teamSize, setTeamSize] = useState<3 | 4>(4)
   const [members, setMembers] = useState<Person[]>(() => Array.from({ length: 3 }, emptyPerson))
   const [confirmations, setConfirmations] = useState([false, false, false])
   const [config, setConfig] = useState<RegistrationConfig | null>(null)
@@ -115,7 +116,7 @@ export default function App() {
       .then(async response => {
         if (!response.ok) throw new Error('config')
         const result: RegistrationConfig = await response.json()
-        if (typeof result.registration_open !== 'boolean' || result.min_team_size !== 4 || result.max_team_size !== 4) throw new Error('config')
+        if (typeof result.registration_open !== 'boolean' || result.min_team_size !== 3 || result.max_team_size !== 4) throw new Error('config')
         setConfig(result)
       }).catch(() => { if (!cancelled) setConfigError(true) }).finally(() => clearTimeout(timeout))
     let cancelled = false
@@ -203,16 +204,16 @@ export default function App() {
       const response = await fetch(`${apiBase}/registrations/`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
         body: JSON.stringify({
-          team_name: teamName.trim(), team_size: 4,
+          team_name: teamName.trim(), team_size: teamSize,
           leader: { ...leader, full_name: leader.full_name.trim(), student_id: leader.student_id.trim(), email: leader.email.trim(), academic_year: Number(leader.academic_year), whatsapp: normalizePhone(leader.whatsapp) },
           members: members.map(member => ({ ...member, full_name: member.full_name.trim(), student_id: member.student_id.trim(), whatsapp: normalizePhone(member.whatsapp) })),
           consent: confirmations[0] && confirmations[2], information_accurate: confirmations[1],
         }),
       })
       const data = await response.json().catch(() => null)
-      if (response.status === 201 && data && typeof data.registration_code === 'string' && typeof data.team_name === 'string' && data.team_size === 4) {
+      if (response.status === 201 && data && typeof data.registration_code === 'string' && typeof data.team_name === 'string' && data.team_size === teamSize) {
         setReceipt(data)
-        setTeamName(''); setLeader(emptyLeader()); setMembers(Array.from({ length: 3 }, emptyPerson)); setConfirmations([false, false, false]); setErrors({})
+        setTeamName(''); setTeamSize(4); setLeader(emptyLeader()); setMembers(Array.from({ length: 3 }, emptyPerson)); setConfirmations([false, false, false]); setErrors({})
       } else if (response.status === 400 && data) {
         const serverErrors: Errors = {}
         const flatten = (value: unknown, path = '') => {
@@ -276,7 +277,7 @@ export default function App() {
         {receipt ? <div className="success-state" ref={receiptRef} tabIndex={-1}>
           <div className="success-icon"><CheckCheck size={44} strokeWidth={1.6} /></div>
           <p className="success-status">REGISTRATION RECEIVED</p><h1>You’re in the queue,<br /><span>{receipt.team_name}.</span></h1>
-          <p className="success-description">Four minds. One exciting challenge ahead. Your registration is now pending review by the NAI MINDCLASH organizers.</p>
+          <p className="success-description">{receipt.team_size === 3 ? 'Your provisional registration is received. The organizers will help find your fourth teammate before the competition.' : 'Four minds. One exciting challenge ahead. Your registration is now pending review by the NAI MINDCLASH organizers.'}</p>
           <div className="receipt"><span>Your registration reference</span><code>{receipt.registration_code}</code>
             <button type="button" className="secondary-button" onClick={async () => { try { await navigator.clipboard.writeText(receipt.registration_code); setCopied(true); copyTimer.current = setTimeout(() => setCopied(false), 2500) } catch { setNotice('Copy is unavailable. Please select and copy your reference above.') } }}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? 'Copied' : 'Copy reference'}</button>
           </div>
@@ -297,7 +298,7 @@ export default function App() {
               <div className="form-timeline">
                 <div onFocusCapture={() => setActiveSection(1)}><Section number={1} title="Team Information" description="Every great challenge starts with a great team." icon={Layers3} active={activeSection === 1} complete={completion[0]}>
                   <div className="team-info-grid"><Field id="team_name" label="Team Name" icon={UsersRound} error={errors.team_name}><input id="team_name" name="team_name" value={teamName} onChange={event => { setTeamName(event.target.value); clearError('team_name') }} placeholder="e.g. CodeStorm" maxLength={80} required aria-invalid={Boolean(errors.team_name)} aria-describedby={errors.team_name ? 'team_name-error' : undefined} autoComplete="off" dir="auto" /></Field>
-                    <div className="team-size"><span className="field-label">Number of Team Members <span className="required" aria-hidden="true">*</span></span><div className="fixed-team-size"><span className="four-people">{[0, 1, 2, 3].map(value => <UserRound key={value} size={17} strokeWidth={1.7} />)}</span><strong>4 members</strong><LockKeyhole size={14} /></div><span className="field-hint">1 team leader + 3 members. A perfect four.</span></div>
+                    <div className="team-size"><span className="field-label">Current team members (including leader)</span><div className="roster-choice" role="group" aria-label="Current team size">{([4, 3] as const).map(size => <button type="button" key={size} aria-pressed={teamSize === size} onClick={() => { setTeamSize(size); setMembers(previous => Array.from({length: size - 1}, (_, i) => previous[i] ?? emptyPerson())); setErrors({}); setConfirmations([false, false, false]); }}><strong>{size} members</strong><small>{size === 4 ? 'Complete team' : 'Need one teammate'}</small></button>)}</div><span className="field-hint">Every competing team must have 4 members. We can help complete a team of 3.</span></div>
                   </div>
                 </Section></div>
 
@@ -312,7 +313,7 @@ export default function App() {
                   </div>
                 </Section></div>
 
-                <div onFocusCapture={() => setActiveSection(3)}><Section number={3} title="Team Members" description="Meet the other three minds behind your team." icon={UsersRound} active={activeSection === 3} complete={completion[2]} className="members-section">
+                <div onFocusCapture={() => setActiveSection(3)}><Section number={3} title="Team Members" description="Meet the minds behind your team." icon={UsersRound} active={activeSection === 3} complete={completion[2]} className="members-section">
                   <div className="members-list">{members.map((member, index) => <div className="member-row" key={index} role="group" aria-label={`Member ${index + 2}`}>
                     <div className="member-badge"><UserRound size={21} strokeWidth={1.5} /><span>Member {index + 2}</span></div>
                     <div className="member-fields">
@@ -322,12 +323,12 @@ export default function App() {
                       {renderPersonField(`members.${index}`, member, 'whatsapp', 'WhatsApp', MessageCircle, '+970 59 123 4567', value => updateMember(index, 'whatsapp', value))}
                     </div>
                   </div>)}</div>
-                  <div className="roster-note"><Info size={14} /><span>Your team is complete with exactly 4 people, including the leader.</span></div>
+                  <div className="roster-note"><Info size={14} /><span>{teamSize === 3 ? 'One seat is open. NAI organizers will help find your fourth teammate.' : 'Your team has all four members, including the leader.'}</span></div>
                 </Section></div>
 
                 <div onFocusCapture={() => setActiveSection(4)}><Section number={4} title="Final Confirmation" description="One last check before the challenge begins." icon={ShieldCheck} active={activeSection === 4} complete={completion[3]}>
                   <div className="confirmations">{[
-                    'All four team members agree to participate in NAI MINDCLASH and to the collection and use of their details for event organization.',
+                    'All listed team members agree to participate in NAI MINDCLASH and to the collection and use of their details for event organization.',
                     'I confirm that all submitted information is accurate and complete.',
                     'I understand that organizers will contact the team leader and members via WhatsApp about event details and updates.',
                   ].map((label, index) => <div className="confirmation-item" key={index}><label className={`checkbox-label ${errors[`confirmation.${index}`] ? 'checkbox-label--error' : ''}`}><input id={`confirmation.${index}`} type="checkbox" checked={confirmations[index]} onChange={event => { setConfirmations(previous => previous.map((checked, i) => i === index ? event.target.checked : checked)); clearError(`confirmation.${index}`) }} required aria-invalid={Boolean(errors[`confirmation.${index}`])} aria-describedby={errors[`confirmation.${index}`] ? `confirmation-${index}-error` : undefined} /><span>{label} <span className="required" aria-hidden="true">*</span></span></label>{errors[`confirmation.${index}`] && <p className="field-error" id={`confirmation-${index}-error`}>{errors[`confirmation.${index}`]}</p>}</div>)}</div>

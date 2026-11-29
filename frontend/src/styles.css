@@ -366,3 +366,5 @@ svg { flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+.roster-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px}.roster-choice button{display:flex;flex-direction:column;gap:5px;align-items:flex-start;padding:12px;border:1px solid #66577e;background:#171328;color:#f0eaff;border-radius:10px;cursor:pointer;text-align:left;font:inherit}.roster-choice button[aria-pressed=true]{border-color:#b798ff;background:#372456;box-shadow:0 0 0 1px #b798ff}.roster-choice button:focus-visible{outline:2px solid #d6bdff;outline-offset:3px}.roster-choice small{color:#d0bde8;font-size:11px}

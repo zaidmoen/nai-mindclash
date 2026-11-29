@@ -74,3 +74,6 @@ team_size includes the leader and must be exactly **4**. `members` must contain 
 - 5xx / network error: do not claim registration succeeded; advise contacting organizers if uncertain.
 
 Disable submit while pending. Clear form after success. Do not retry automatically after an ambiguous timeout. Do not include real student data in analytics, logs, or browser persistence. No frontend admin credentials. Staff use Django admin separately.
+
+## Provisional registrations
+The API accepts 3 or 4 current members including the leader. Send exactly team_size - 1 member objects. Response includes missing_members (0 or 1) and roster_status (complete or needs_member). Organizers fill the fourth seat through /organizers/. Payment status is private and manually verified per student.

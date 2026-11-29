@@ -54,6 +54,15 @@ DATABASES = {"default": dj_database_url.config(
     default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
     conn_max_age=60 if os.getenv("DATABASE_URL") else 0,
 )}
+if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
+    import re
+    schema = os.getenv("DATABASE_SCHEMA", "")
+    options = DATABASES["default"].setdefault("OPTIONS", {})
+    options.setdefault("sslmode", "require")
+    if schema:
+        if not re.fullmatch(r"[a-z_][a-z0-9_]*", schema):
+            raise ImproperlyConfigured("Invalid DATABASE_SCHEMA.")
+        options["options"] = f"-c search_path={schema}"
 if not DEBUG and DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3":
     raise ImproperlyConfigured("Set DATABASE_URL to persistent PostgreSQL in production.")
 AUTH_PASSWORD_VALIDATORS = [
@@ -85,8 +94,9 @@ if flag("TRUST_PROXY"):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 DATA_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024
 REGISTRATION_OPEN = flag("REGISTRATION_OPEN", "1")
-# MINDCLASH requires one leader and exactly three additional members.
-MIN_TEAM_SIZE = MAX_TEAM_SIZE = 4
+# MINDCLASH has four seats; three-person teams are provisional.
+MIN_TEAM_SIZE = 3
+MAX_TEAM_SIZE = TARGET_TEAM_SIZE = 4
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],

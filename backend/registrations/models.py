@@ -36,6 +36,8 @@ class Member(models.Model):
     whatsapp = models.CharField(max_length=16)
     academic_year = models.PositiveSmallIntegerField(null=True, blank=True)
     is_leader = models.BooleanField(default=False)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    paid_by = models.CharField(max_length=150, blank=True, default='')
 
     class Meta:
         ordering = ["-is_leader", "id"]

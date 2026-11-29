@@ -60,8 +60,8 @@ class RegistrationTests(APITestCase):
         self.assertEqual(self.client.post(self.url, self.payload, format="json").status_code, 400)
         self.assertFalse(Team.objects.exists())
 
-    def test_team_size_is_always_four(self):
-        for size in (2, 3, 5, 6):
+    def test_invalid_team_sizes(self):
+        for size in (2, 5, 6):
             with self.subTest(size=size):
                 payload = deepcopy(self.payload)
                 payload["team_size"] = size
@@ -78,10 +78,10 @@ class RegistrationTests(APITestCase):
         self.assertEqual(self.client.post(self.url, self.payload, format="json").status_code, 400)
         self.assertFalse(Team.objects.exists())
 
-    def test_config_requires_exactly_four(self):
+    def test_config_allows_provisional_three(self):
         response = self.client.get("/api/v1/registration/config/")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["min_team_size"], 4)
+        self.assertEqual(response.data["min_team_size"], 3)
         self.assertEqual(response.data["max_team_size"], 4)
 
     def test_accuracy_required(self):
@@ -110,3 +110,38 @@ class RegistrationTests(APITestCase):
 
     def test_no_public_listing(self):
         self.assertEqual(self.client.get(self.url).status_code, 405)
+
+    def test_provisional_team(self):
+        self.payload["team_size"] = 3
+        self.payload["members"].pop()
+        response = self.client.post(self.url, self.payload, format="json")
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["missing_members"], 1)
+        self.assertEqual(Member.objects.count(), 3)
+
+    def test_operations_requires_login(self):
+        self.assertEqual(self.client.get("/organizers/").status_code, 302)
+        self.assertEqual(self.client.get("/admin/registrations/team/operations/").status_code, 302)
+
+    def test_organizer_completion_and_payment(self):
+        from django.contrib.auth import get_user_model
+        self.payload["team_size"] = 3
+        fourth = self.payload["members"].pop()
+        self.assertEqual(self.client.post(self.url, self.payload, format="json").status_code, 201)
+        team = Team.objects.get()
+        self.client.force_login(get_user_model().objects.create_superuser("organizer", password="test-password"))
+        url = "/admin/registrations/team/operations/"
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.client.post(url, {"team": team.pk, "action": "approve"})
+        team.refresh_from_db()
+        self.assertEqual(team.status, "pending")
+        self.client.post(url, {"team": team.pk, "action": "pay_team"})
+        self.assertEqual(team.members.filter(paid_at__isnull=False).count(), 3)
+        self.client.post(url, {"team": team.pk, "action": "add_member", "consent": "on", **fourth})
+        self.assertEqual(team.members.count(), 4)
+        self.assertEqual(team.members.filter(paid_at__isnull=False).count(), 3)
+        self.client.post(url, {"team": team.pk, "action": "approve"})
+        team.refresh_from_db()
+        self.assertEqual(team.status, "approved")
+        self.client.post(url, {"team": team.pk, "action": "pay_team"})
+        self.assertEqual(team.members.filter(paid_at__isnull=False).count(), 4)
