@@ -56,3 +56,6 @@ python manage.py test
 Open http://127.0.0.1:8000/organizers/ and sign in using Django staff credentials. Review teams, search students, complete three-person rosters, approve/reject, confirm fees per student or all currently registered members, undo a mistaken confirmation, and export CSV from Teams. A ready team has 4 members, approval, and 4 fee confirmations. Run migrate after updating. See [Supabase setup](backend/SUPABASE.md).
 
 The organizer workspace is also available at `/manage/`. Its standalone Arabic RTL layout is inspired by NAI-membership-system. Staff authentication and database mutations remain Django server-side. Export uses the active search and filter.
+
+## Deploy on Vercel
+The root Services configuration combines the React and Django services into one Vercel deployment. See [single-project deployment](DEPLOY_VERCEL.md).

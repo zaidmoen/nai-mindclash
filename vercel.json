@@ -1,0 +1,68 @@
+{
+  "services": {
+    "web": {
+      "root": "frontend/",
+      "framework": "vite"
+    },
+    "django": {
+      "root": "backend/",
+      "framework": "django"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "django"
+      }
+    },
+    {
+      "source": "/admin",
+      "destination": {
+        "service": "django"
+      }
+    },
+    {
+      "source": "/admin/(.*)",
+      "destination": {
+        "service": "django"
+      }
+    },
+    {
+      "source": "/manage",
+      "destination": {
+        "service": "django"
+      }
+    },
+    {
+      "source": "/manage/(.*)",
+      "destination": {
+        "service": "django"
+      }
+    },
+    {
+      "source": "/organizers",
+      "destination": {
+        "service": "django"
+      }
+    },
+    {
+      "source": "/organizers/(.*)",
+      "destination": {
+        "service": "django"
+      }
+    },
+    {
+      "source": "/static/(.*)",
+      "destination": {
+        "service": "django"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
+    }
+  ]
+}

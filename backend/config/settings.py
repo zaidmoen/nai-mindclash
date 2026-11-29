@@ -52,7 +52,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 DATABASES = {"default": dj_database_url.config(
     default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-    conn_max_age=60 if os.getenv("DATABASE_URL") else 0,
+    conn_max_age=0 if os.getenv("VERCEL") else (60 if os.getenv("DATABASE_URL") else 0),
 )}
 if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
     import re
@@ -90,7 +90,7 @@ CSRF_COOKIE_SECURE = not DEBUG
 SECURE_SSL_REDIRECT = not DEBUG
 SECURE_HSTS_SECONDS = 3600 if not DEBUG else 0
 SECURE_CONTENT_TYPE_NOSNIFF = True
-if flag("TRUST_PROXY"):
+if flag("TRUST_PROXY") or os.getenv("VERCEL") == "1":
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 DATA_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024
 REGISTRATION_OPEN = flag("REGISTRATION_OPEN", "1")
