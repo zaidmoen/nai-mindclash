@@ -57,8 +57,8 @@ function BrandSidebar() {
       <span className="competition-label">UNIVERSITY<br />TECHNOLOGY<br />COMPETITION</span>
     </div>
     <div className="event-identity">
-      <h2 className="event-wordmark"><span>NAI</span><strong>MINDCLASH</strong></h2>
-      <p className="tagline">Think. Compete. Conquer.</p>
+      <h2 className="event-wordmark" aria-label="NAI MINDCLASH"><span>NAI</span><strong>MINDCLASH</strong></h2>
+      <p className="tagline"><span>Think.</span> <span>Compete.</span> <span>Conquer.</span></p>
     </div>
     <p className="event-description">A competitive experience that challenges your mind, teamwork, and problem-solving skills in a unique AI-inspired atmosphere.</p>
     <div className="hero-art"><img src="/assets/mindclash-brain-hero.webp" width="1122" height="1402" alt="A luminous violet glass brain floating above obsidian rocks, surrounded by a blue and purple holographic orbit" fetchPriority="high" /></div>

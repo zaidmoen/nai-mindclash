@@ -21,3 +21,8 @@ The society logo uses CSS contrast followed by screen blending to neutralize the
 ## Official transparent logo
 
 `nai-logo-transparent.png` removes the white background and empty margins from the user-supplied `Screenshot 2026-10-04 213322.png`, using the built-in image_gen tool. Actual RGBA transparency is verified. Its exact edit prompt is in the adjacent JSON. The original `nai-logo.png` remains intact. Header CSS brightens the displayed purple/blue logo for readability on navy; no frame, background or blending is used.
+
+
+## Event wordmark typography
+
+`barlow-condensed-800-italic.woff2` and `barlow-condensed-900-italic.woff2` are locally hosted Google Fonts Barlow Condensed display fonts. Their SIL Open Font License is `Barlow-OFL.txt`. Used only for the event wordmark; form typography remains Inter.

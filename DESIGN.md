@@ -60,6 +60,8 @@ Navy forms the ground. Lavender text, violet borders, luminous purple accents an
 
 ## Typography
 
+The event wordmark uses locally hosted Barlow Condensed italic (800 for NAI, 900 for MINDCLASH). Size follows its own column using container units. The tagline is upright Inter, with individual words kept together and Conquer given slightly stronger weight. A muted silver/lavender/blue fill and restrained orbital light preserve the reference identity.
+
 Use locally hosted variable Inter for the interface. Headings are compact and bold; labels stay readable. The event wordmark uses heavy italic lettering; mobile inputs use 16px text to avoid focus zoom.
 
 ## Layout
