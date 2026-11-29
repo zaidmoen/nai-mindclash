@@ -7,6 +7,9 @@ import {
   Trophy, UserRound, UsersRound, X, CircleAlert,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { LanguageContext, useTranslation, translate } from './i18n'
+import type { Language } from './i18n'
+import { Languages } from 'lucide-react'
 
 type Person = { full_name: string; student_id: string; major: string; whatsapp: string }
 type Leader = Person & { academic_year: string; email: string }
@@ -28,10 +31,11 @@ const normalizePhone = (value: string) => {
 function Field({ id, label, icon: Icon, error, children }: {
   id: string; label: string; icon: LucideIcon; error?: string; children: ReactNode
 }) {
+  const t = useTranslation()
   return <div className={`field${error ? ' field--error' : ''}`}>
-    <label htmlFor={id}>{label} <span className="required" aria-hidden="true">*</span></label>
+    <label htmlFor={id}>{t(label)} <span className="required" aria-hidden="true">*</span></label>
     <div className="field-control"><Icon size={18} aria-hidden="true" />{children}</div>
-    {error && <p className="field-error" id={`${id}-error`}>{error}</p>}
+    {error && <p className="field-error" id={`${id}-error`}>{t(error)}</p>}
   </div>
 }
 
@@ -39,51 +43,57 @@ function Section({ number, title, description, icon: Icon, active, complete, chi
   number: number; title: string; description: string; icon: LucideIcon;
   active: boolean; complete: boolean; children: ReactNode; className?: string
 }) {
+  const t = useTranslation()
   return <section id={`registration-section-${number}`} className={`form-section ${active ? 'is-active' : ''} ${complete ? 'is-complete' : ''} ${className}`} aria-labelledby={`section-${number}`}>
     <div className="section-heading"><span className="section-icon-tile"><Icon className="section-icon" size={27} strokeWidth={1.5} aria-hidden="true" /></span>
-      <div><h2 id={`section-${number}`}>{title}</h2><p>{description}</p></div>
-      <span className={`section-status${complete ? ' section-status--filled' : ''}`}>{complete ? <><Check size={13} aria-hidden="true" />Filled</> : `Step ${number} of 4`}</span>
+      <div><h2 id={`section-${number}`}>{t(title)}</h2><p>{t(description)}</p></div>
+      <span className={`section-status${complete ? ' section-status--filled' : ''}`}>{complete ? <><Check size={13} aria-hidden="true" />{t("Filled")}</> : t(`Step ${number} of 4`)}</span>
     </div>
     {children}
   </section>
 }
 
 function BrandSidebar() {
-  return <aside className="brand-sidebar" aria-label="About NAI MINDCLASH">
+  const t = useTranslation()
+  return <aside className="brand-sidebar" aria-label={t("About NAI MINDCLASH")}>
     <div className="brand-header">
-      <a className="society-brand" href="#registration" aria-label="Najah AI Society - team registration">
+      <a className="society-brand" href="#registration" aria-label={t("Najah AI Society - team registration")}>
         <img src="/assets/nai-logo-transparent.png" width="1873" height="840" alt="NAI - Najah AI Society" />
       </a>
-      <span className="competition-label">UNIVERSITY<br />TECHNOLOGY<br />COMPETITION</span>
+      <span className="competition-label">{t("University Tech Competition")}</span>
     </div>
     <div className="event-identity">
       <h2 className="event-wordmark" aria-label="NAI MINDCLASH"><span>NAI</span><strong>MINDCLASH</strong></h2>
-      <p className="tagline"><span>Think.</span> <span>Compete.</span> <span>Conquer.</span></p>
+      <p className="tagline"><span>{t("Think.")}</span> <span>{t("Compete.")}</span> <span>{t("Conquer.")}</span></p>
     </div>
-    <p className="event-description">A competitive experience that challenges your mind, teamwork, and problem-solving skills in a unique AI-inspired atmosphere.</p>
+    <p className="event-description">{t("A competitive experience that challenges your mind, teamwork, and problem-solving skills in a unique AI-inspired atmosphere.")}</p>
     <div className="hero-art"><img src="/assets/mindclash-brain-hero.webp" width="1122" height="1402" alt="A luminous violet glass brain floating above obsidian rocks, surrounded by a blue and purple holographic orbit" fetchPriority="high" /></div>
     <ul className="event-features">
       {([[Trophy, 'Compete', 'Rise to the challenge'], [Lightbulb, 'Innovate', 'Think beyond the ordinary'], [Rocket, 'Make Impact', 'Go further together']] as const).map(([Icon, title, description]) =>
-        <li key={title}><Icon size={29} strokeWidth={1.4} aria-hidden="true" /><strong>{title}</strong><span>{description}</span></li>,
+        <li key={title}><Icon size={29} strokeWidth={1.4} aria-hidden="true" /><strong>{t(title)}</strong><span>{t(description)}</span></li>,
       )}
     </ul>
   </aside>
 }
 
 function PrivacyDialog({ onClose }: { onClose: () => void }) {
+  const t = useTranslation()
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => { dialog.current?.showModal() }, [])
   return <dialog ref={dialog} className="privacy-dialog" aria-labelledby="privacy-title" onClose={onClose} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
-    <div className="dialog-heading"><ShieldCheck size={27} /><h2 id="privacy-title">Event privacy notice</h2><button type="button" className="icon-button" onClick={() => dialog.current?.close()} aria-label="Close privacy notice"><X size={20} /></button></div>
-    <p>Najah AI Society collects the information in this form to organize NAI MINDCLASH, review team registrations, and contact participants about the event.</p>
-    <p>Authorized organizers can access your team’s details. Your team leader and members may be contacted via WhatsApp; the leader may also be contacted by email.</p>
-    <p>This form does not save your personal details in browser storage. Registration is subject to organizer approval.</p>
-    <p>For questions about your data, deletion, or the retention period, please contact Najah AI Society through the official channel where you received the event invitation.</p>
-    <button className="secondary-button" type="button" onClick={() => dialog.current?.close()}>Got it</button>
+    <div className="dialog-heading"><ShieldCheck size={27} /><h2 id="privacy-title">{t("Event privacy notice")}</h2><button type="button" className="icon-button" onClick={() => dialog.current?.close()} aria-label={t("Close privacy notice")}><X size={20} /></button></div>
+    <p>{t("Najah AI Society collects the information in this form to organize NAI MINDCLASH, review team registrations, and contact participants about the event.")}</p>
+    <p>{t("Authorized organizers can access your team’s details. Your team leader and members may be contacted via WhatsApp; the leader may also be contacted by email.")}</p>
+    <p>{t("This form does not save your personal details in browser storage. Registration is subject to organizer approval.")}</p>
+    <p>{t("For questions about your data, deletion, or the retention period, please contact Najah AI Society through the official channel where you received the event invitation.")}</p>
+    <button className="secondary-button" type="button" onClick={() => dialog.current?.close()}>{t("Got it")}</button>
   </dialog>
 }
 
 export default function App() {
+  const [lang, setLang] = useState<Language>(() => { try { return localStorage.getItem("mindclash-language") === "ar" ? "ar" : "en" } catch { return "en" } })
+  const t = (value: string) => translate(lang, value)
+  useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; try { localStorage.setItem("mindclash-language", lang) } catch { /* storage unavailable */ } }, [lang])
   const [teamName, setTeamName] = useState('')
   const [leader, setLeader] = useState<Leader>(emptyLeader)
   const [teamSize, setTeamSize] = useState<3 | 4>(4)
@@ -262,10 +272,10 @@ export default function App() {
     const attrs = { id, name: id, required: true, 'aria-invalid': Boolean(errors[id]), 'aria-describedby': errors[id] ? `${id}-error` : undefined, value, onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => onChange(event.target.value) }
     return <Field id={id} label={label} icon={Icon} error={errors[id]}>
       {key === 'major' || key === 'academic_year' ? <>
-        <select {...attrs} autoComplete="off"><option value="" disabled>{placeholder}</option>
-          {key === 'major' ? majors.map(major => <option key={major}>{major}</option>) : Array.from({ length: 10 }, (_, index) => <option value={index + 1} key={index}>{index < 5 ? ['First year', 'Second year', 'Third year', 'Fourth year', 'Fifth year'][index] : `Year ${index + 1}`}</option>)}
+        <select {...attrs} autoComplete="off"><option value="" disabled>{t(placeholder)}</option>
+          {key === 'major' ? majors.map(major => <option key={major} value={major}>{t(major)}</option>) : Array.from({ length: 10 }, (_, index) => <option value={index + 1} key={index}>{t(index < 5 ? ['First year', 'Second year', 'Third year', 'Fourth year', 'Fifth year'][index] : `Year ${index + 1}`)}</option>)}
         </select><ChevronDown className="select-chevron" size={16} aria-hidden="true" />
-      </> : <input {...attrs} placeholder={placeholder} type={key === 'email' ? 'email' : key === 'whatsapp' ? 'tel' : 'text'} inputMode={key === 'student_id' ? 'numeric' : undefined} maxLength={key === 'student_id' ? 12 : key === 'full_name' ? 120 : key === 'email' ? 254 : 40} autoComplete={key === 'full_name' ? 'name' : key === 'email' ? 'email' : key === 'whatsapp' ? 'tel' : 'off'} dir={key === 'full_name' ? 'auto' : 'ltr'} />}
+      </> : <input {...attrs} placeholder={t(placeholder)} type={key === 'email' ? 'email' : key === 'whatsapp' ? 'tel' : 'text'} inputMode={key === 'student_id' ? 'numeric' : undefined} maxLength={key === 'student_id' ? 12 : key === 'full_name' ? 120 : key === 'email' ? 254 : 40} autoComplete={key === 'full_name' ? 'name' : key === 'email' ? 'email' : key === 'whatsapp' ? 'tel' : 'off'} dir={key === 'full_name' ? 'auto' : 'ltr'} />}
     </Field>
   }
 
@@ -276,39 +286,40 @@ export default function App() {
     section?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' })
     section?.querySelector<HTMLElement>('input, select')?.focus({ preventScroll: true })
   }
-  return <>
+  return <LanguageContext.Provider value={lang}>
     <div className="ambient ambient--top" aria-hidden="true" /><div className="ambient ambient--bottom" aria-hidden="true" />
     <div className="page-shell">
       <BrandSidebar />
       <main className="registration-panel" id="registration">
+        <div className="language-toolbar"><button type="button" className="language-switch" aria-label={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"} onClick={() => setLang(current => current === "en" ? "ar" : "en")}><Languages size={18} aria-hidden="true" /><span lang={lang === "en" ? "ar" : "en"}>{lang === "en" ? "العربية" : "English"}</span></button></div>
         {receipt ? <div className="success-state" ref={receiptRef} tabIndex={-1}>
           <div className="success-icon"><CheckCheck size={44} strokeWidth={1.6} /></div>
-          <p className="success-status">REGISTRATION RECEIVED</p><h1>You’re in the queue,<br /><span>{receipt.team_name}.</span></h1>
-          <p className="success-description">{receipt.team_size === 3 ? 'Your provisional registration is received. The organizers will help find your fourth teammate before the competition.' : 'Four minds. One exciting challenge ahead. Your registration is now pending review by the NAI MINDCLASH organizers.'}</p>
-          <div className="receipt"><span>Your registration reference</span><code>{receipt.registration_code}</code>
-            <button type="button" className="secondary-button" onClick={async () => { try { await navigator.clipboard.writeText(receipt.registration_code); setCopied(true); copyTimer.current = setTimeout(() => setCopied(false), 2500) } catch { setNotice('Copy is unavailable. Please select and copy your reference above.') } }}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? 'Copied' : 'Copy reference'}</button>
+          <p className="success-status">{t("REGISTRATION RECEIVED")}</p><h1>{t("You’re in the queue,")}<br /><span>{receipt.team_name}.</span></h1>
+          <p className="success-description">{t(receipt.team_size === 3 ? 'Your provisional registration is received. The organizers will help find your fourth teammate before the competition.' : 'Four minds. One exciting challenge ahead. Your registration is now pending review by the NAI MINDCLASH organizers.')}</p>
+          <div className="receipt"><span>{t("Your registration reference")}</span><code>{receipt.registration_code}</code>
+            <button type="button" className="secondary-button" onClick={async () => { try { await navigator.clipboard.writeText(receipt.registration_code); setCopied(true); copyTimer.current = setTimeout(() => setCopied(false), 2500) } catch { setNotice('Copy is unavailable. Please select and copy your reference above.') } }}>{copied ? <Check size={16} /> : <Copy size={16} />}{t(copied ? 'Copied' : 'Copy reference')}</button>
           </div>
-          <p className="success-next"><MessageCircle size={20} />Keep an eye on WhatsApp and your email for updates from the organizers.</p>
-          <p className="receipt-note">Save your reference. This receipt confirms submission; it does not confirm acceptance.</p>
-          {notice && <p role="status">{notice}</p>}
-          <button className="text-button" type="button" onClick={() => { setReceipt(null); setCopied(false); setNotice(''); setActiveSection(1) }}><RotateCcw size={15} />Register another team</button>
+          <p className="success-next"><MessageCircle size={20} />{t("Keep an eye on WhatsApp and your email for updates from the organizers.")}</p>
+          <p className="receipt-note">{t("Save your reference. This receipt confirms submission; it does not confirm acceptance.")}</p>
+          {notice && <p role="status">{t(notice)}</p>}
+          <button className="text-button" type="button" onClick={() => { setReceipt(null); setCopied(false); setNotice(''); setActiveSection(1) }}><RotateCcw size={15} />{t("Register another team")}</button>
         </div> : <>
           <header className="registration-header">
-            <div className="header-copy"><h1>Team Registration</h1><p>Register your team for NAI MINDCLASH. Your next challenge starts here.</p></div>
-            <div className="event-badge"><CalendarDays size={22} strokeWidth={1.5} aria-hidden="true" /><div><strong>NAI MINDCLASH</strong><span>University Tech Competition</span></div></div>
+            <div className="header-copy"><h1>{t("Team Registration")}</h1><p>{t("Register your team for NAI MINDCLASH. Your next challenge starts here.")}</p></div>
+            <div className="event-badge"><CalendarDays size={22} strokeWidth={1.5} aria-hidden="true" /><div><strong>NAI MINDCLASH</strong><span>{t("University Tech Competition")}</span></div></div>
           </header>
-          <nav className="progress" aria-label="Registration sections">
-            {['Team Information', 'Team Leader', 'Team Members', 'Final Confirmation'].map((label, index) => <button type="button" key={label} className={`progress-step ${index + 1 === activeSection ? 'is-current' : ''} ${completion[index] ? 'is-filled' : ''}`} aria-label={`Go to ${label}${completion[index] ? ', filled' : ''}`} aria-current={index + 1 === activeSection ? 'step' : undefined} onClick={() => navigateToSection(index + 1)}><span className="progress-node">{completion[index] ? <Check size={16} /> : index + 1}</span><span className="progress-name">{label}</span></button>)}
+          <nav className="progress" aria-label={t("Registration sections")}>
+            {['Team Information', 'Team Leader', 'Team Members', 'Final Confirmation'].map((label, index) => <button type="button" key={label} className={`progress-step ${index + 1 === activeSection ? 'is-current' : ''} ${completion[index] ? 'is-filled' : ''}`} aria-label={`${t(label)}${completion[index] ? ` — ${t("Filled")}` : ""}`} aria-current={index + 1 === activeSection ? 'step' : undefined} onClick={() => navigateToSection(index + 1)}><span className="progress-node">{completion[index] ? <Check size={16} /> : index + 1}</span><span className="progress-name">{t(label)}</span></button>)}
           </nav>
 
-          {(configError || closed || notice) && <div className="notice" role="alert"><CircleAlert size={19} /><div>{configError ? <><p>We couldn’t connect to registration. Check your connection and try again.</p><button type="button" className="text-button" onClick={() => setConfigAttempt(previous => previous + 1)}><RotateCcw size={14} />Reconnect</button></> : <p>{closed ? 'Registration is currently closed. Please follow Najah AI Society for updates.' : notice}</p>}</div></div>}
+          {(configError || closed || notice) && <div className="notice" role="alert"><CircleAlert size={19} /><div>{configError ? <><p>{t("We couldn’t connect to registration. Check your connection and try again.")}</p><button type="button" className="text-button" onClick={() => setConfigAttempt(previous => previous + 1)}><RotateCcw size={14} />{t("Reconnect")}</button></> : <p>{t(closed ? 'Registration is currently closed. Please follow Najah AI Society for updates.' : notice)}</p>}</div></div>}
 
           <form ref={formRef} onSubmit={submit} noValidate>
             <fieldset className="registration-fields" disabled={submitting}>
               <div className="form-timeline">
                 <div onFocusCapture={() => setActiveSection(1)}><Section number={1} title="Team Information" description="Basic details about your team." icon={Layers3} active={activeSection === 1} complete={completion[0]}>
-                  <div className="team-info-grid"><Field id="team_name" label="Team Name" icon={UsersRound} error={errors.team_name}><input id="team_name" name="team_name" value={teamName} onChange={event => { setTeamName(event.target.value); clearError('team_name') }} placeholder="e.g. CodeStorm" maxLength={80} required aria-invalid={Boolean(errors.team_name)} aria-describedby={errors.team_name ? 'team_name-error' : undefined} autoComplete="off" dir="auto" /></Field>
-                    <div className="team-size"><span className="field-label">Number of Team Members</span><div className="roster-choice" role="radiogroup" aria-label="Current team size">{([4, 3] as const).map(size => <label className="roster-option" key={size}><input type="radio" name="team_size" value={size} checked={teamSize === size} onChange={() => selectTeamSize(size)} /><span className="roster-option-copy"><strong>{size} members</strong><small>{size === 4 ? 'Complete team' : 'Need one teammate'}</small></span></label>)}</div><span className="field-hint">Every competing team must have 4 members. We can help complete a team of 3.</span></div>
+                  <div className="team-info-grid"><Field id="team_name" label="Team Name" icon={UsersRound} error={errors.team_name}><input id="team_name" name="team_name" value={teamName} onChange={event => { setTeamName(event.target.value); clearError('team_name') }} placeholder={t("e.g. CodeStorm")} maxLength={80} required aria-invalid={Boolean(errors.team_name)} aria-describedby={errors.team_name ? 'team_name-error' : undefined} autoComplete="off" dir="auto" /></Field>
+                    <div className="team-size"><span className="field-label">{t("Number of Team Members")}</span><div className="roster-choice" role="radiogroup" aria-label={t("Current team size")}>{([4, 3] as const).map(size => <label className="roster-option" key={size}><input type="radio" name="team_size" value={size} checked={teamSize === size} onChange={() => selectTeamSize(size)} /><span className="roster-option-copy"><strong>{t(`${size} members`)}</strong><small>{t(size === 4 ? 'Complete team' : 'Need one teammate')}</small></span></label>)}</div><span className="field-hint">{t("Every competing team must have 4 members. We can help complete a team of 3.")}</span></div>
                   </div>
                 </Section></div>
 
@@ -324,8 +335,8 @@ export default function App() {
                 </Section></div>
 
                 <div onFocusCapture={() => setActiveSection(3)}><Section number={3} title="Team Members" description={`${teamSize - 1} teammates + 1 team leader = ${teamSize} registered members.`} icon={UsersRound} active={activeSection === 3} complete={completion[2]} className="members-section">
-                  <div className="members-list" id="team-members-list">{activeMembers.map((member, index) => <div className="member-row" key={index} role="group" aria-label={`Member ${index + 2}`}>
-                    <div className="member-badge"><UserRound size={21} strokeWidth={1.5} /><span>Member {index + 2}</span></div>
+                  <div className="members-list" id="team-members-list">{activeMembers.map((member, index) => <div className="member-row" key={index} role="group" aria-label={t(`Member ${index + 2}`)}>
+                    <div className="member-badge"><UserRound size={21} strokeWidth={1.5} /><span>{t(`Member ${index + 2}`)}</span></div>
                     <div className="member-fields">
                       {renderPersonField(`members.${index}`, member, 'full_name', 'Full Name', UserRound, 'Full name', value => updateMember(index, 'full_name', value))}
                       {renderPersonField(`members.${index}`, member, 'student_id', 'Student ID', IdCard, 'e.g. 12428015', value => updateMember(index, 'student_id', value))}
@@ -333,7 +344,7 @@ export default function App() {
                       {renderPersonField(`members.${index}`, member, 'whatsapp', 'WhatsApp', MessageCircle, '+970 59 123 4567', value => updateMember(index, 'whatsapp', value))}
                     </div>
                   </div>)}</div>
-                  <div className="roster-note"><Info size={14} /><span>{teamSize === 3 ? 'One seat is open. NAI organizers will help find your fourth teammate.' : 'Your team has all four members, including the leader.'}</span></div>
+                  <div className="roster-note"><Info size={14} /><span>{t(teamSize === 3 ? 'One seat is open. NAI organizers will help find your fourth teammate.' : 'Your team has all four members, including the leader.')}</span></div>
                 </Section></div>
 
                 <div onFocusCapture={() => setActiveSection(4)}><Section number={4} title="Final Confirmation" description="One last check before the challenge begins." icon={ShieldCheck} active={activeSection === 4} complete={completion[3]}>
@@ -341,21 +352,21 @@ export default function App() {
                     'All listed team members agree to participate in NAI MINDCLASH and to the collection and use of their details for event organization.',
                     'I confirm that all submitted information is accurate and complete.',
                     'I understand that organizers will contact the team leader and members via WhatsApp about event details and updates.',
-                  ].map((label, index) => <div className="confirmation-item" key={index}><label className={`checkbox-label ${errors[`confirmation.${index}`] ? 'checkbox-label--error' : ''}`}><input id={`confirmation.${index}`} type="checkbox" checked={confirmations[index]} onChange={event => { setConfirmations(previous => previous.map((checked, i) => i === index ? event.target.checked : checked)); clearError(`confirmation.${index}`) }} required aria-invalid={Boolean(errors[`confirmation.${index}`])} aria-describedby={errors[`confirmation.${index}`] ? `confirmation-${index}-error` : undefined} /><span>{label} <span className="required" aria-hidden="true">*</span></span></label>{errors[`confirmation.${index}`] && <p className="field-error" id={`confirmation-${index}-error`}>{errors[`confirmation.${index}`]}</p>}</div>)}</div>
+                  ].map((label, index) => <div className="confirmation-item" key={index}><label className={`checkbox-label ${errors[`confirmation.${index}`] ? 'checkbox-label--error' : ''}`}><input id={`confirmation.${index}`} type="checkbox" checked={confirmations[index]} onChange={event => { setConfirmations(previous => previous.map((checked, i) => i === index ? event.target.checked : checked)); clearError(`confirmation.${index}`) }} required aria-invalid={Boolean(errors[`confirmation.${index}`])} aria-describedby={errors[`confirmation.${index}`] ? `confirmation-${index}-error` : undefined} /><span>{t(label)} <span className="required" aria-hidden="true">*</span></span></label>{errors[`confirmation.${index}`] && <p className="field-error" id={`confirmation-${index}-error`}>{t(errors[`confirmation.${index}`])}</p>}</div>)}</div>
               <div className="submit-area"><button className="register-button" type="submit" disabled={submitting || !config?.registration_open || secondsLeft > 0}>
                 {submitting || (!config && !configError) ? <LoaderCircle className="spin" size={23} /> : <Rocket size={23} strokeWidth={1.6} />}
-                <span>{submitting ? 'Registering your team…' : secondsLeft > 0 ? `Try again in ${secondsLeft}s` : closed ? 'Registration closed' : !config && !configError ? 'Connecting to registration…' : 'Register Your Team'}</span><ArrowRight className="submit-arrow" size={23} />
-              </button><p className="submit-note"><LockKeyhole size={12} />Your next challenge starts with one click.</p></div>
+                <span>{t(submitting ? 'Registering your team…' : secondsLeft > 0 ? `Try again in ${secondsLeft}s` : closed ? 'Registration closed' : !config && !configError ? 'Connecting to registration…' : 'Register Your Team')}</span><ArrowRight className="submit-arrow" size={23} />
+              </button><p className="submit-note"><LockKeyhole size={12} />{t("Your next challenge starts with one click.")}</p></div>
                 </Section></div>
               </div>
 
             </fieldset>
           </form>
-          <footer className="panel-footer"><span>Made for curious minds. By Najah AI Society.</span><button className="text-button" type="button" onClick={() => setShowPrivacy(true)}><ShieldCheck size={13} />Privacy notice</button></footer>
+          <footer className="panel-footer"><span>{t("Made for curious minds. By Najah AI Society.")}</span><button className="text-button" type="button" onClick={() => setShowPrivacy(true)}><ShieldCheck size={13} />{t("Privacy notice")}</button></footer>
         </>}
       </main>
     </div>
-    <footer className="page-footer">NAI MINDCLASH <span>·</span> Think. Compete. Conquer.</footer>
+    <footer className="page-footer">NAI MINDCLASH <span>·</span> {t("Think.")} {t("Compete.")} {t("Conquer.")}</footer>
     {showPrivacy && <PrivacyDialog onClose={() => setShowPrivacy(false)} />}
-  </>
+  </LanguageContext.Provider>
 }
