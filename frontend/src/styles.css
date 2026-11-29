@@ -69,13 +69,13 @@ svg { flex-shrink: 0; }
 .society-brand img { display: block; width: 100%; height: auto; max-height: 112px; object-fit: contain; object-position: center; border: 0; background: transparent; box-shadow: none; border-radius: 0; filter: brightness(1.9) saturate(.85); mix-blend-mode: normal; }
 .competition-label { flex-shrink: 0; padding-left: 0; border-left: 0; color: #eee5ff; font-size: .68rem; line-height: 1.9; letter-spacing: .28em; }
 .event-identity { position: relative; isolation: isolate; container-type: inline-size; margin: 36px 0 0; padding: 0 16px; }
-.event-identity::before { content: ''; position: absolute; z-index: -1; right: 0; top: 32px; width: 88%; height: 126px; border-radius: 50%; border-top: 1px solid #b48bff95; border-right: 2px solid #849eff; transform: rotate(-19deg); box-shadow: 4px -3px 18px #7a4fea35; pointer-events: none; }
-.event-wordmark { position: relative; margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-weight: 900; font-style: italic; letter-spacing: -.025em; font-size: clamp(3.4rem, 22cqi, 7.5rem); line-height: .94; }
-.event-wordmark span { display: block; padding-left: .08em; color: #faf6ff; font-size: .7em; font-weight: 800; letter-spacing: .015em; text-shadow: 0 3px 20px #c49bff20; }
-.event-wordmark strong { display: block; width: fit-content; margin-top: 5px; padding: 0 .08em .08em 0; font-weight: 900; background: linear-gradient(174deg, #fff 12%, #f0ddff 33%, #c590f0 58%, #a37ce9 75%, #8aa8ff 100%); background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 4px 12px #7b2ec72b); }
-.tagline { position: relative; display: flex; align-items: baseline; flex-wrap: wrap; gap: .65em; margin: 15px 0 0 5px; font-size: clamp(.875rem, 3.6cqi, 1.15rem); font-style: normal; font-weight: 500; letter-spacing: .055em; line-height: 1.6; color: #dfd6ef; }
+.event-identity::before { content: none; }
+.event-wordmark { position: relative; display: grid; gap: .13em; margin: 0; font-family: Inter, 'Segoe UI', sans-serif; font-weight: 850; font-style: normal; font-size: clamp(2rem, 14.6cqi, 5.65rem); letter-spacing: -.065em; line-height: 1.02; }
+.event-wordmark span { display: block; color: #f5f1ff; font-size: .48em; font-weight: 650; letter-spacing: .21em; line-height: 1.2; }
+.event-wordmark strong { display: block; width: max-content; max-width: 100%; white-space: nowrap; padding: 0 .05em .09em 0; font-weight: 850; color: #d9baff; background: linear-gradient(110deg, #faf7ff 0%, #e3ceff 38%, #b994fb 77%, #9bafff 100%); background-clip: text; -webkit-text-fill-color: transparent; }
+.tagline { position: relative; display: flex; align-items: baseline; flex-wrap: wrap; gap: .5em; margin: 18px 0 0; font-size: clamp(.85rem, 3.5cqi, 1.15rem); font-style: normal; font-weight: 550; letter-spacing: .015em; line-height: 1.55; color: #d4cbe5; }
 .tagline span { white-space: nowrap; }
-.tagline span:last-child { color: #f0d8ff; font-weight: 650; }
+.tagline span:last-child { color: #d9b7ff; font-weight: 750; }
 .event-description { position: relative; margin: 28px 24px 0 34px; padding-left: 18px; font-size: clamp(.9rem, 1.19vw, 1.12rem); font-style: italic; line-height: 1.65; color: #eee5fc; }
 .event-description::before { content: ''; position: absolute; left: 0; top: 3px; bottom: 4px; width: 3px; transform: skew(-12deg); background: linear-gradient(#d495ff, #8725df); }
 .hero-art { position: relative; margin: -5px -24px -74px; pointer-events: none; }
@@ -251,9 +251,9 @@ svg { flex-shrink: 0; }
   .society-brand { width: 177px; }
   .competition-label { display: block; font-size: .59rem; }
   .event-identity { margin-top: 25px; padding: 0 16px; }
-  .event-wordmark { font-size: clamp(3.4rem, 20cqi, 6rem); }
-  .event-identity::before { width: 70%; right: 10px; top: 20px; height: 95px; }
-  .tagline { margin-top: 10px; font-size: clamp(.8rem, 3.6cqi, 1rem); }
+  .event-wordmark { font-size: clamp(1.9rem, 14.6cqi, 5rem); }
+
+  .tagline { margin-top: 12px; font-size: clamp(.8rem, 3.5cqi, 1rem); }
   .event-description { margin: 18px 18px 0; font-size: .875rem; max-width: 400px; }
   .hero-art { position: absolute; right: -6px; top: 95px; margin: 0; width: 48%; opacity: .28; z-index: -1; mask-image: linear-gradient(90deg,transparent,#000 35%); }
   .event-features { grid-template-columns: repeat(3,minmax(0,1fr)); padding: 20px 8px 25px; margin: 0; gap: 10px; background: transparent; }
