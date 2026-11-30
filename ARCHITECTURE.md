@@ -1,7 +1,7 @@
 # MINDCLASH — SOLID architecture refactor
 
 Branch: `refactor/solid-architecture`. Baseline: `4df53e1c2b4ed0ddcdad7354dacc5eba2db57646`.
-This is an unmerged refactor, not a production release. Existing routes, JSON fields, models, migration history, registration references, student uniqueness, payment records, staff permissions and visual identity are retained. No schema migration or dependency is required by this refactor.
+This is an unmerged refactor, not a production release. Existing routes, JSON fields, registration models, prior migration history, registration references, student uniqueness, payment records, staff permissions and visual identity are retained. The audit feature adds one independent table via migration 0003; no existing registration or payment table is altered. No new dependency is required.
 
 ## System context
 
@@ -45,7 +45,7 @@ flowchart TD
 - Organizer commands check permissions before mutation. All affected team rows are locked in primary-key order inside one transaction.
 - Payment confirmation is idempotent: an already confirmed fee keeps its original timestamp and cashier.
 - Public API does not expose a student listing or credentials; admin routes still require staff permissions and CSRF.
-- Database constraints and existing migration files are unchanged.
+- Database constraints on existing tables and prior migration files are unchanged. Audit logging adds its own independent table and indexes.
 
 ## Source layout
 
@@ -80,3 +80,19 @@ frontend/src/features/registration/
 3. Test API contracts, permission boundaries, duplicate IDs, four-person approval, payment and assignment, CSV and dashboard against a separate staging database. Do not run tests against production.
 4. Preview is fail-closed: set a separate sensitive `MINDCLASH_PREVIEW_DATABASE_URL` and optionally `MINDCLASH_PREVIEW_DATABASE_SCHEMA` on Preview only. The current production project ref is explicitly rejected. A preview without an independent database deliberately fails startup. Use separate preview secret, allowed host and CSRF origins; initialize its schema separately. Do not copy real student records.
 5. Before any future production merge, check main has not diverged, review schema diff, back up production, verify deployment readiness, and plan rollback to the previous Vercel deployment. The branch is not a zero-downtime guarantee.
+
+
+## Audit trail
+
+Every successful organizer command records a timestamp, actor username and user ID (when supplied by the HTTP adapter), action, channel, internal team/member IDs, and before/after snapshots of roster membership, status and payment state. Repeated idempotent operations are explicitly marked unchanged. Native Django admin status changes, bulk status actions, registration deletions and CSV export requests are covered. CSV events store only the registration count, not query text or file contents. Names, student IDs, contact details, passwords and request bodies are excluded from snapshots.
+
+Audit inserts for mutations run inside the same transaction as the operation. Failed validation/permission checks and rolled-back operations do not produce success events. The admin audit browser requires `registrations.view_auditevent` and disallows addition, editing and deletion even for superusers through Django Admin. This is application-level append-only history, not a tamper-proof database ledger: privileged SQL, shell scripts, or direct ORM mutations can bypass it. Authentication attempts and failed commands are outside this audit scope. Existing operations are not retroactively reconstructed.
+
+### Deployment gate (not executed)
+
+- The migration is additive: `registrations/0003_audit_event.py` creates only the audit table and indexes. No changes to existing registrations or payments.
+- Before preview use, migrate the isolated preview database. Before any future production deployment, take a backup and apply the migration to the intended production database **before** routing traffic to the new code. The previous application can continue using existing tables.
+- Use `python manage.py migrate registrations 0003_audit_event --plan` to inspect the plan after verifying the environment, then `python manage.py migrate registrations 0003_audit_event` only with explicit approval.
+- Audit log URL after migration and deployment: `/admin/registrations/auditevent/`. Staff must receive the dedicated view permission; superusers have it automatically.
+- Do not reverse the migration as part of a code rollback because that would destroy the accumulated audit history. Retain the table and roll back application code only.
+- Tests and build remain unexecuted. Use the isolated test settings described above.
