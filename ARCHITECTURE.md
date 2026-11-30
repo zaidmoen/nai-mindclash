@@ -78,7 +78,7 @@ frontend/src/features/registration/
 1. Run only against the isolated test settings: from backend, `python manage.py test registrations --settings=config.test_settings`. This overrides a local production DATABASE_URL and uses in-memory SQLite. SQLite does not verify PostgreSQL row-lock semantics; do separate concurrency tests against a disposable PostgreSQL database.
 2. In frontend, run `npm ci` and `npm run build` when authorized. Test both languages, switching among 1/3/4 members, retained draft values, validation errors, receipt and reconnect behavior.
 3. Test API contracts, permission boundaries, duplicate IDs, four-person approval, payment and assignment, CSV and dashboard against a separate staging database. Do not run tests against production.
-4. Preview is fail-closed: set a separate sensitive `MINDCLASH_PREVIEW_DATABASE_URL` and optionally `MINDCLASH_PREVIEW_DATABASE_SCHEMA` on Preview only. The current production project ref is explicitly rejected. A preview without an independent database deliberately fails startup. Use separate preview secret, allowed host and CSRF origins; initialize its schema separately. Do not copy real student records.
+4. Preview is fail-closed using the restricted `mindclash_preview_app` login and `mindclash_preview` schema in the existing Supabase project. See PREVIEW_SETUP.md. Never copy real student records.
 5. Before any future production merge, check main has not diverged, review schema diff, back up production, verify deployment readiness, and plan rollback to the previous Vercel deployment. The branch is not a zero-downtime guarantee.
 
 
