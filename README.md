@@ -62,3 +62,6 @@ The root Services configuration combines the React and Django services into one 
 
 
 The `/manage/` organizer dashboard uses the NAI navy/violet identity with Arabic RTL content, genuine registration trends (7/14/30 days), team-size distribution, participant payment statistics, and recent registration/payment activity. Existing staff permissions, CSRF-protected actions, roster completion, CSV exports, and payment confirmation remain enforced. `filter=payments` shows teams with any confirmed participant fee; `filter=paid` shows complete fully paid teams. The dashboard serves all imagery/fonts locally through Django static files. Run `python manage.py collectstatic --noinput` during production deployment.
+
+## Architecture refactor (isolated branch)
+See [ARCHITECTURE.md](ARCHITECTURE.md) for application boundaries, SOLID mapping, preview isolation and verification gates. Do not merge this branch before reviewing the gates.

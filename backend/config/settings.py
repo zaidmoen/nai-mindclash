@@ -50,19 +50,51 @@ TEMPLATES = [{
 }]
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
-DATABASES = {"default": dj_database_url.config(
-    default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-    conn_max_age=0 if os.getenv("VERCEL") else (60 if os.getenv("DATABASE_URL") else 0),
+# Preview deployments must use independent credentials, never production data.
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+IS_PREVIEW = os.getenv("VERCEL_ENV") == "preview"
+if IS_PREVIEW:
+    from urllib.parse import urlsplit, unquote
+    DATABASE_URL = os.getenv("MINDCLASH_PREVIEW_DATABASE_URL", "")
+    if not DATABASE_URL or DATABASE_URL == os.getenv("DATABASE_URL"):
+        raise ImproperlyConfigured("Preview requires independent database credentials.")
+    try:
+        parsed = urlsplit(DATABASE_URL)
+        username = unquote(parsed.username or "")
+        hostname = parsed.hostname or ""
+        port = parsed.port
+    except ValueError as error:
+        raise ImproperlyConfigured("Invalid preview database URL.") from error
+    # The shared free-tier project is allowed only through the isolated role.
+    if not (
+        parsed.scheme in ("postgresql", "postgres")
+        and username == "mindclash_preview_app.wctxbcckujwrkexxetaj"
+        and hostname.endswith(".pooler.supabase.com")
+        and port == 5432
+        and parsed.path == "/postgres"
+        and parsed.password
+        and not parsed.query
+        and not parsed.fragment
+    ):
+        raise ImproperlyConfigured("Preview requires the restricted mindclash_preview_app session-pooler credentials.")
+    if os.getenv("MINDCLASH_PREVIEW_DATABASE_SCHEMA", "mindclash_preview") != "mindclash_preview":
+        raise ImproperlyConfigured("Preview must use mindclash_preview schema.")
+DATABASES = {"default": dj_database_url.parse(
+    DATABASE_URL or f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+    conn_max_age=0 if os.getenv("VERCEL") else (60 if DATABASE_URL else 0),
 )}
 if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
     import re
-    schema = os.getenv("DATABASE_SCHEMA", "")
+    schema = "mindclash_preview" if IS_PREVIEW else os.getenv("DATABASE_SCHEMA", "")
     options = DATABASES["default"].setdefault("OPTIONS", {})
     options.setdefault("sslmode", "require")
     if schema:
         if not re.fullmatch(r"[a-z_][a-z0-9_]*", schema):
             raise ImproperlyConfigured("Invalid DATABASE_SCHEMA.")
-        options["options"] = f"-c search_path={schema}"
+        if not IS_PREVIEW:
+            options["options"] = f"-c search_path={schema}"
+if IS_PREVIEW and DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
+    raise ImproperlyConfigured("Preview requires PostgreSQL.")
 if not DEBUG and DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3":
     raise ImproperlyConfigured("Set DATABASE_URL to persistent PostgreSQL in production.")
 AUTH_PASSWORD_VALIDATORS = [
