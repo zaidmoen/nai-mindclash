@@ -57,3 +57,40 @@ class Member(models.Model):
 
     def __str__(self):
         return self.full_name
+
+
+class AuditEvent(models.Model):
+    """Append-only application audit history; identifiers survive record deletion."""
+
+    class Action(models.TextChoices):
+        PAY_MEMBER = "pay_member", "Confirm member payment"
+        UNPAY_MEMBER = "unpay_member", "Revoke member payment"
+        PAY_TEAM = "pay_team", "Confirm team payment"
+        ASSIGN_INDIVIDUAL = "assign_individual", "Assign individual"
+        FORM_TEAM = "form_team", "Form team"
+        ADD_MEMBER = "add_member", "Add member"
+        APPROVE = "approve", "Approve team"
+        REJECT = "reject", "Reject team"
+        PENDING = "pending", "Return to pending"
+        DELETE_TEAM = "delete_team", "Delete registration"
+        EXPORT_CSV = "export_csv", "Export registrations"
+
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    actor = models.CharField(max_length=150, db_index=True)
+    actor_id = models.CharField(max_length=64, blank=True, default="")
+    action = models.CharField(max_length=32, choices=Action.choices, db_index=True)
+    channel = models.CharField(max_length=24, default="operations")
+    team_id = models.PositiveBigIntegerField(null=True, blank=True)
+    member_id = models.PositiveBigIntegerField(null=True, blank=True)
+    before = models.JSONField(default=dict, blank=True)
+    after = models.JSONField(default=dict, blank=True)
+    changed = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        indexes = [models.Index(fields=["team_id", "-created_at"], name="audit_team_time_idx")]
+        verbose_name = "Audit event"
+        verbose_name_plural = "Audit trail"
+
+    def __str__(self):
+        return f"{self.action} · {self.actor} · {self.pk}"

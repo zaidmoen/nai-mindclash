@@ -8,6 +8,7 @@ from django.db import transaction
 from ..domain import RuleViolation
 from ..models import Team
 from . import payments, roster
+from .audit import append_event, snapshot_teams
 
 
 @dataclass(frozen=True)
@@ -117,7 +118,7 @@ def authorized_command(action, permissions):
 
 
 @transaction.atomic
-def execute_command(data: OrganizerInput, permissions: OrganizerPermissions, actor: str):
+def execute_command(data: OrganizerInput, permissions: OrganizerPermissions, actor: str, *, actor_id="", channel="operations"):
     action = data.action
     command = authorized_command(action, permissions)
     team_id = positive_id(data.team)
@@ -138,4 +139,16 @@ def execute_command(data: OrganizerInput, permissions: OrganizerPermissions, act
     team = locked[team_id]
     if team.name_key.startswith(Team.ASSIGNED_PREFIX):
         raise RuleViolation("This individual registration has already been assigned.")
-    return command.handler(team, [locked[pk] for pk in source_ids], data, actor)
+    before = snapshot_teams(ids)
+    result = command.handler(team, [locked[pk] for pk in source_ids], data, actor)
+    after = snapshot_teams([*ids, result.team_id])
+    member_id = positive_id(data.member) if action in ("pay_member", "unpay_member") else None
+    if action == "add_member":
+        prior_ids = {member["id"] for member in before[str(team_id)]["members"]}
+        added = [member["id"] for member in after[str(team_id)]["members"] if member["id"] not in prior_ids]
+        member_id = added[0] if len(added) == 1 else None
+    if action == "assign_individual":
+        member_id = before[str(source_ids[0])]["members"][0]["id"]
+    append_event(action=action, actor=actor, actor_id=actor_id, channel=channel,
+                 team_id=result.team_id, member_id=member_id, before=before, after=after)
+    return result
