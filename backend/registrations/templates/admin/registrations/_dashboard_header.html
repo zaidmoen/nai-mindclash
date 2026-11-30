@@ -14,7 +14,7 @@
 <a class="{% if mode == 'missing' %}active{% endif %}" href="?filter=missing#team-register">{% include 'admin/registrations/_icon.html' with name='plus' %}<span>استكمال الفرق</span><i>{{ stats.missing }}</i></a>
 <a class="{% if mode == 'unpaid' %}active{% endif %}" href="?filter=unpaid#team-register">{% include 'admin/registrations/_icon.html' with name='card' %}<span>متابعة الرسوم</span><i>{{ stats.unpaid }}</i></a>
 <a class="{% if mode == 'ready' %}active{% endif %}" href="?filter=ready#team-register">{% include 'admin/registrations/_icon.html' with name='shield' %}<span>الفرق الجاهزة</span><i>{{ stats.ready }}</i></a>
-{% if can_export %}<a href="?export=csv">{% include 'admin/registrations/_icon.html' with name='download' %}<span>تصدير البيانات</span></a>{% endif %}
+{% if can_export %}<a href="#export-registration">{% include 'admin/registrations/_icon.html' with name='download' %}<span>تصدير البيانات</span></a>{% endif %}
 {% if perms.registrations.view_auditevent %}<a href="{% url 'admin:registrations_auditevent_changelist' %}">{% include 'admin/registrations/_icon.html' with name='shield' %}<span>سجل العمليات</span></a>{% endif %}
 <a href="{% url 'admin:registrations_team_changelist' %}">{% include 'admin/registrations/_icon.html' with name='settings' %}<span>إدارة متقدمة</span></a>
 </nav>

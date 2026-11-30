@@ -1,7 +1,7 @@
 {% load static %}
 {% include 'admin/registrations/_dashboard_header.html' %}
 <section class="panel teams-panel" id="team-register">
-<div class="panel-heading"><div><h2>سجل الفرق</h2><p>{{ page.paginator.count }} فريق مطابق للبحث · اضغط على الفريق لإدارة أعضائه</p></div>{% if can_export %}<a class="btn secondary" href="?export=csv&amp;q={{ query|urlencode }}&amp;filter={{ mode|urlencode }}&amp;team={{ selected|urlencode }}">↓ تصدير CSV</a>{% endif %}</div>
+<div class="panel-heading"><div><h2>سجل الفرق</h2><p>{{ page.paginator.count }} فريق مطابق للبحث · اضغط على الفريق لإدارة أعضائه</p></div>{% if can_export %}<form method="post" action="?q={{ query|urlencode }}&amp;filter={{ mode|urlencode }}&amp;team={{ selected|urlencode }}" id="export-registration">{% csrf_token %}<button type="submit" class="btn secondary" name="action" value="export_csv">↓ تصدير CSV</button></form>{% endif %}</div>
 <form class="toolbar" method="get"><label class="search"><span>⌕</span><input name="q" value="{{ query }}" placeholder="ابحث باسم الفريق، الطالب، الرقم الجامعي أو الواتساب" aria-label="البحث"></label><select name="filter" aria-label="فلترة الفرق"><option value="">جميع التسجيلات</option><option value="individuals" {% if mode == 'individuals' %}selected{% endif %}>التسجيلات الفردية</option><option value="missing" {% if mode == 'missing' %}selected{% endif %}>تحتاج عضواً رابعاً</option><option value="complete" {% if mode == 'complete' %}selected{% endif %}>مكتملة</option><option value="unpaid" {% if mode == 'unpaid' %}selected{% endif %}>بانتظار الدفع</option><option value="payments" {% if mode == 'payments' %}selected{% endif %}>تحتوي دفعات مؤكدة</option><option value="paid" {% if mode == 'paid' %}selected{% endif %}>مدفوعة بالكامل</option><option value="pending" {% if mode == 'pending' %}selected{% endif %}>بانتظار الموافقة</option><option value="ready" {% if mode == 'ready' %}selected{% endif %}>جاهزة للمشاركة</option></select><button class="btn primary">بحث</button><a class="btn secondary" href="{% url 'admin:mindclash_operations' %}">مسح</a></form>
 <div class="table-scroll"><table class="teams"><thead><tr><th>الفريق</th><th>الأعضاء</th><th>الرسوم</th><th>حالة التسجيل</th><th>تاريخ التسجيل</th><th>الإدارة</th></tr></thead>
 <tbody>{% for team in page %}
@@ -22,5 +22,14 @@
 {% include 'admin/registrations/_activity.html' %}
 </div><footer>NAI MINDCLASH · للاستخدام الداخلي للمنظمين فقط</footer>
 </div></main>
+<dialog id="operator-dialog" class="operator-dialog" aria-labelledby="operator-title">
+  <form id="operator-prompt" method="dialog">
+    <div class="operator-dialog-header"><span class="operator-icon">{% include 'admin/registrations/_icon.html' with name='user' %}</span><div><h2 id="operator-title">تأكيد هوية المنظم</h2><p id="operator-action">سجّل اسمك قبل تنفيذ العملية.</p></div></div>
+    <label for="operator-name">اسمك الحقيقي <span aria-hidden="true">*</span></label>
+    <input id="operator-name" name="operator_name" type="text" dir="auto" placeholder="مثال: أحمد محمد" required minlength="2" maxlength="150" autocomplete="off">
+    <p class="operator-hint">سيُحفظ الاسم مع العملية في سجل الإدارة. لن يتم حفظه تلقائياً للعمليات القادمة.</p>
+    <div class="operator-dialog-actions"><button type="button" class="btn secondary" id="operator-cancel">إلغاء</button><button type="submit" class="btn primary">تأكيد وتنفيذ</button></div>
+  </form>
+</dialog>
 <script src="{% static 'registrations/operations.js' %}" defer></script>
 </body></html>

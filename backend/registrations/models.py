@@ -78,6 +78,7 @@ class AuditEvent(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     actor = models.CharField(max_length=150, db_index=True)
     actor_id = models.CharField(max_length=64, blank=True, default="")
+    operator_name = models.CharField(max_length=150, blank=True, default="", db_index=True)
     action = models.CharField(max_length=32, choices=Action.choices, db_index=True)
     channel = models.CharField(max_length=24, default="operations")
     team_id = models.PositiveBigIntegerField(null=True, blank=True)

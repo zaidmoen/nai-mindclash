@@ -1,7 +1,7 @@
 # MINDCLASH — SOLID architecture refactor
 
 Branch: `refactor/solid-architecture`. Baseline: `4df53e1c2b4ed0ddcdad7354dacc5eba2db57646`.
-This is an unmerged refactor, not a production release. Existing routes, JSON fields, registration models, prior migration history, registration references, student uniqueness, payment records, staff permissions and visual identity are retained. The audit feature adds one independent table via migration 0003; no existing registration or payment table is altered. No new dependency is required.
+This is an unmerged refactor, not a production release. Existing routes, JSON fields, registration models, prior migration history, registration references, student uniqueness, payment records, staff permissions and visual identity are retained. The audit feature adds one independent table and its operator-name field via migrations 0003 and 0004; no existing registration or payment table is altered. No new dependency is required.
 
 ## System context
 
@@ -92,7 +92,12 @@ Audit inserts for mutations run inside the same transaction as the operation. Fa
 
 - The migration is additive: `registrations/0003_audit_event.py` creates only the audit table and indexes. No changes to existing registrations or payments.
 - Before preview use, migrate the isolated preview database. Before any future production deployment, take a backup and apply the migration to the intended production database **before** routing traffic to the new code. The previous application can continue using existing tables.
-- Use `python manage.py migrate registrations 0003_audit_event --plan` to inspect the plan after verifying the environment, then `python manage.py migrate registrations 0003_audit_event` only with explicit approval.
+- Use `python manage.py migrate registrations 0004_audit_operator_name --plan` to inspect the plan after verifying the environment, then `python manage.py migrate registrations 0004_audit_operator_name` only with explicit approval.
 - Audit log URL after migration and deployment: `/admin/registrations/auditevent/`. Staff must receive the dedicated view permission; superusers have it automatically.
 - Do not reverse the migration as part of a code rollback because that would destroy the accumulated audit history. Retain the table and roll back application code only.
 - Tests and build remain unexecuted. Use the isolated test settings described above.
+
+
+### Shared administrator account
+
+A fresh self-reported organizer name is required on each audited operation, including CSV export and native Django registration actions. The custom dashboard uses a dialog, with a server-rendered confirmation fallback. A missing or invalid name does not execute the requested operation. The logged `actor` and `actor_id` still identify the authenticated shared account; `operator_name` records the claimed human name independently. New payment confirmations use the claimed name in `paid_by`; past payment values remain untouched. Migration 0004 only adds the audit field and index. Existing audit rows display an unknown organizer rather than fabricated names. A typed name is not a verified identity and can be impersonated; separate individual accounts remain the reliable long-term solution.

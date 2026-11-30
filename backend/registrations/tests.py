@@ -195,18 +195,18 @@ class RegistrationTests(APITestCase):
         self.client.force_login(get_user_model().objects.create_superuser("organizer", password="test-password"))
         url = "/admin/registrations/team/operations/"
         self.assertEqual(self.client.get(url).status_code, 200)
-        self.client.post(url, {"team": team.pk, "action": "approve"})
+        self.client.post(url, {"operator_name": "Test Organizer", "team": team.pk, "action": "approve"})
         team.refresh_from_db()
         self.assertEqual(team.status, "pending")
-        self.client.post(url, {"team": team.pk, "action": "pay_team"})
+        self.client.post(url, {"operator_name": "Test Organizer", "team": team.pk, "action": "pay_team"})
         self.assertEqual(team.members.filter(paid_at__isnull=False).count(), 3)
-        self.client.post(url, {"team": team.pk, "action": "add_member", "consent": "on", **fourth})
+        self.client.post(url, {"operator_name": "Test Organizer", "team": team.pk, "action": "add_member", "consent": "on", **fourth})
         self.assertEqual(team.members.count(), 4)
         self.assertEqual(team.members.filter(paid_at__isnull=False).count(), 3)
-        self.client.post(url, {"team": team.pk, "action": "approve"})
+        self.client.post(url, {"operator_name": "Test Organizer", "team": team.pk, "action": "approve"})
         team.refresh_from_db()
         self.assertEqual(team.status, "approved")
-        self.client.post(url, {"team": team.pk, "action": "pay_team"})
+        self.client.post(url, {"operator_name": "Test Organizer", "team": team.pk, "action": "pay_team"})
         self.assertEqual(team.members.filter(paid_at__isnull=False).count(), 4)
 
     def test_individual_registration_and_assignment(self):
@@ -224,8 +224,8 @@ class RegistrationTests(APITestCase):
         team = Team.objects.exclude(pk=solo.pk).get()
         self.client.force_login(get_user_model().objects.create_superuser("solo-organizer"))
         url = "/admin/registrations/team/operations/"
-        self.client.post(url, {"team": solo.pk, "action": "pay_team"})
-        self.client.post(url, {"team": team.pk, "action": "assign_individual", "individual": solo.pk, "consent": "on"})
+        self.client.post(url, {"operator_name": "Test Organizer", "team": solo.pk, "action": "pay_team"})
+        self.client.post(url, {"operator_name": "Test Organizer", "team": team.pk, "action": "assign_individual", "individual": solo.pk, "consent": "on"})
         self.assertEqual(team.members.count(), 4)
         self.assertTrue(team.members.get(student_id="10000009").paid_at)
         solo.refresh_from_db()
@@ -253,7 +253,7 @@ class RegistrationTests(APITestCase):
             action="form_team", team=str(solos[0].pk),
             individuals=tuple(str(item.pk) for item in solos[1:]),
             name="New Assembly", consent=True,
-        ), permissions, "organizer")
+        ), permissions, "organizer", operator_name="Test Organizer")
         team = Team.objects.get(pk=result.team_id)
         self.assertEqual(team.members.count(), 4)
         self.assertEqual(team.members.filter(is_leader=True).get().pk, first.pk)
@@ -269,12 +269,12 @@ class RegistrationTests(APITestCase):
         team = Team.objects.get()
         command = OrganizerInput(action="pay_team", team=str(team.pk))
         with self.assertRaises(PermissionDenied):
-            execute_command(command, OrganizerPermissions(True, False, False, False), "unauthorized")
+            execute_command(command, OrganizerPermissions(True, False, False, False), "unauthorized", operator_name="Test Organizer")
         self.assertFalse(team.members.filter(paid_at__isnull=False).exists())
         permissions = OrganizerPermissions(True, True, True, True)
-        execute_command(command, permissions, "first")
+        execute_command(command, permissions, "first", operator_name="First Organizer")
         original = list(team.members.order_by("pk").values_list("paid_at", "paid_by"))
-        execute_command(command, permissions, "second")
+        execute_command(command, permissions, "second", operator_name="Second Organizer")
         self.assertEqual(list(team.members.order_by("pk").values_list("paid_at", "paid_by")), original)
 
     def test_assignment_rejects_duplicate_sources_without_mutating(self):
@@ -288,7 +288,7 @@ class RegistrationTests(APITestCase):
             execute_command(OrganizerInput(action="form_team", team=str(solo.pk),
                 individuals=(str(solo.pk), str(solo.pk), str(solo.pk)),
                 consent=True, name="Invalid Assembly"),
-                OrganizerPermissions(True, True, True, True), "organizer")
+                OrganizerPermissions(True, True, True, True), "organizer", operator_name="Test Organizer")
         solo.refresh_from_db()
         self.assertTrue(solo.is_individual)
         self.assertEqual(solo.members.count(), 1)
@@ -343,7 +343,7 @@ class AuditTrailTests(APITestCase):
     def execute(self, action, **kwargs):
         from .services.organizer import OrganizerInput, execute_command
         return execute_command(OrganizerInput(action=action, team=str(self.team.pk), **kwargs),
-                               self.permissions, self.actor.get_username(), actor_id=self.actor.pk)
+                               self.permissions, self.actor.get_username(), operator_name="Test Organizer", actor_id=self.actor.pk)
 
     def test_payment_records_actor_before_after_and_noop(self):
         from .models import AuditEvent
@@ -351,6 +351,7 @@ class AuditTrailTests(APITestCase):
         event = AuditEvent.objects.get()
         self.assertEqual(event.actor, self.actor.get_username())
         self.assertEqual(event.actor_id, str(self.actor.pk))
+        self.assertEqual(event.operator_name, "Test Organizer")
         self.assertEqual(event.member_id, self.member.pk)
         before = event.before[str(self.team.pk)]["members"][0]
         after = event.after[str(self.team.pk)]["members"][0]
@@ -407,7 +408,7 @@ class AuditTrailTests(APITestCase):
         from .models import AuditEvent
         from .services.admin_mutations import change_team_statuses, delete_registrations
         from .services.audit import record_export
-        kwargs = {"actor": self.actor.get_username(), "actor_id": self.actor.pk}
+        kwargs = {"actor": self.actor.get_username(), "operator_name": "Test Organizer", "actor_id": self.actor.pk}
         change_team_statuses([self.team.pk], Team.Status.REJECTED, **kwargs)
         event = AuditEvent.objects.get(action="reject")
         self.assertEqual(event.before[str(self.team.pk)]["status"], "pending")
@@ -438,3 +439,40 @@ class AuditTrailTests(APITestCase):
         staff = get_user_model().objects.create_user("staff-without-audit", is_staff=True)
         self.client.force_login(staff)
         self.assertEqual(self.client.get(url).status_code, 403)
+
+
+    def test_shared_account_requires_fresh_operator_for_every_operation(self):
+        from .models import AuditEvent
+        self.client.force_login(self.actor)
+        url = "/admin/registrations/team/operations/"
+        command = {"team": self.team.pk, "action": "pay_member", "member": self.member.pk}
+        response = self.client.post(url, command)
+        self.assertContains(response, "operator_name")
+        self.member.refresh_from_db()
+        self.assertIsNone(self.member.paid_at)
+        self.assertFalse(AuditEvent.objects.exists())
+        response = self.client.post(url, {**command, "operator_name": "  أحمد   محمد  "})
+        self.assertEqual(response.status_code, 302)
+        self.member.refresh_from_db()
+        self.assertEqual(self.member.paid_by, "أحمد محمد")
+        event = AuditEvent.objects.get()
+        self.assertEqual(event.operator_name, "أحمد محمد")
+        self.assertEqual(event.actor, self.actor.get_username())
+        response = self.client.post(url, {**command, "action": "unpay_member", "operator_name": "   "})
+        self.assertContains(response, "operator_name")
+        self.member.refresh_from_db()
+        self.assertIsNotNone(self.member.paid_at)
+        self.client.post(url, {**command, "action": "unpay_member", "operator_name": "Another Organizer"})
+        self.assertEqual(AuditEvent.objects.first().operator_name, "Another Organizer")
+
+    def test_export_requires_operator_and_get_does_not_download(self):
+        from .models import AuditEvent
+        self.client.force_login(self.actor)
+        url = "/admin/registrations/team/operations/"
+        response = self.client.get(url, {"export": "csv"})
+        self.assertNotIn("text/csv", response["Content-Type"])
+        self.assertFalse(AuditEvent.objects.exists())
+        self.assertContains(self.client.post(url, {"action": "export_csv"}), "operator_name")
+        response = self.client.post(url, {"action": "export_csv", "operator_name": "Test Exporter"})
+        self.assertIn("text/csv", response["Content-Type"])
+        self.assertEqual(AuditEvent.objects.get(action="export_csv").operator_name, "Test Exporter")

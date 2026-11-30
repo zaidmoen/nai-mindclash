@@ -1,5 +1,6 @@
 """Persist minimal audit snapshots in the same transaction as business changes."""
 from ..models import AuditEvent, Team
+from ..operator_identity import validate_operator_name
 
 
 def snapshot_teams(team_ids):
@@ -25,19 +26,20 @@ def snapshot_teams(team_ids):
     return records
 
 
-def append_event(*, action, actor, actor_id="", channel="operations", team_id=None,
+def append_event(*, action, actor, operator_name, actor_id="", channel="operations", team_id=None,
                  member_id=None, before=None, after=None, changed=None):
     before = {} if before is None else before
     after = {} if after is None else after
     return AuditEvent.objects.create(
         action=action, actor=actor, actor_id=str(actor_id or ""),
+        operator_name=validate_operator_name(operator_name),
         channel=channel, team_id=team_id, member_id=member_id,
         before=before, after=after, changed=(before != after if changed is None else changed),
     )
 
 
-def record_export(queryset, *, actor, actor_id="", channel="django_admin"):
+def record_export(queryset, *, actor, operator_name, actor_id="", channel="django_admin"):
     # Do not retain search text, downloaded rows or their personal data.
     return append_event(action=AuditEvent.Action.EXPORT_CSV, actor=actor,
-                        actor_id=actor_id, channel=channel,
+                        actor_id=actor_id, operator_name=operator_name, channel=channel,
                         after={"registration_count": queryset.count()}, changed=False)

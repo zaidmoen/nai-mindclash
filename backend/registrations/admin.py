@@ -16,6 +16,7 @@ import json
 from rest_framework.exceptions import ValidationError
 
 from .admin_input import organizer_input
+from .admin_identity import operator_from_request, require_operator
 from .dashboard import build_dashboard
 from .domain import RuleViolation, require_complete_roster
 from .exports import registrations_csv
@@ -70,6 +71,12 @@ class TeamAdmin(admin.ModelAdmin):
         return annotated_teams(super().get_queryset(request))
 
     def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        if request.method == "POST" and object_id is not None:
+            if not self.has_change_permission(request):
+                raise PermissionDenied
+            prompt = require_operator(request, self.admin_site)
+            if prompt is not None:
+                return prompt
         # Lock before validation to avoid overwriting a concurrent assignment/status change.
         if request.method == "POST" and object_id is not None:
             value = unquote(object_id)
@@ -79,19 +86,38 @@ class TeamAdmin(admin.ModelAdmin):
                     return super().changeform_view(request, object_id, form_url, extra_context)
         return super().changeform_view(request, object_id, form_url, extra_context)
 
+    def changelist_view(self, request, extra_context=None):
+        if request.method == "POST" and request.POST.get("action"):
+            # The stock bulk-delete action has its own confirmation screen.
+            # Require the name on the final confirmation, not the initial selection.
+            if request.POST.get("action") != "delete_selected" or request.POST.get("post") == "yes":
+                prompt = require_operator(request, self.admin_site)
+                if prompt is not None:
+                    return prompt
+        return super().changelist_view(request, extra_context)
+
+    def delete_view(self, request, object_id, extra_context=None):
+        if request.method == "POST":
+            if not self.has_delete_permission(request):
+                raise PermissionDenied
+            prompt = require_operator(request, self.admin_site)
+            if prompt is not None:
+                return prompt
+        return super().delete_view(request, object_id, extra_context)
+
     def save_model(self, request, obj, form, change):
         if not change:
             raise PermissionDenied
         # Only status is editable; do not overwrite stale fields on the model.
         if "status" in form.changed_data:
-            change_team_statuses([obj.pk], obj.status, actor=request.user.get_username(), actor_id=request.user.pk)
+            change_team_statuses([obj.pk], obj.status, actor=request.user.get_username(), operator_name=operator_from_request(request), actor_id=request.user.pk)
 
     def delete_model(self, request, obj):
-        delete_registrations([obj.pk], actor=request.user.get_username(), actor_id=request.user.pk)
+        delete_registrations([obj.pk], actor=request.user.get_username(), operator_name=operator_from_request(request), actor_id=request.user.pk)
 
     def delete_queryset(self, request, queryset):
         delete_registrations(list(queryset.values_list("pk", flat=True)),
-                             actor=request.user.get_username(), actor_id=request.user.pk)
+                             actor=request.user.get_username(), operator_name=operator_from_request(request), actor_id=request.user.pk)
 
     @admin.display(description="Members", ordering="total_members")
     def member_count(self, obj):
@@ -100,7 +126,7 @@ class TeamAdmin(admin.ModelAdmin):
     @admin.action(description="Approve selected registrations", permissions=["change"])
     def approve(self, request, queryset):
         count = change_team_statuses(list(queryset.values_list("pk", flat=True)), Team.Status.APPROVED,
-                                     actor=request.user.get_username(), actor_id=request.user.pk, skip_incomplete=True)
+                                     actor=request.user.get_username(), operator_name=operator_from_request(request), actor_id=request.user.pk, skip_incomplete=True)
         self.message_user(request, f"Approved {count} complete teams. Incomplete teams were skipped.")
 
     @admin.display(description="Fees confirmed")
@@ -128,9 +154,23 @@ class TeamAdmin(admin.ModelAdmin):
             can_form=can_team and can_pay and request.user.has_perm("registrations.add_team"),
         )
         if request.method == "POST":
+            if request.POST.get("action") == "export_csv":
+                if not self.has_export_permission(request):
+                    raise PermissionDenied
+                prompt = require_operator(request, self.admin_site)
+                if prompt is not None:
+                    return prompt
+                teams, _, _, _ = filter_registrations(self.get_queryset(request), request.GET)
+                response = registrations_csv(teams)
+                record_export(teams, actor=request.user.get_username(),
+                              operator_name=operator_from_request(request), actor_id=request.user.pk, channel="operations")
+                return response
+            prompt = require_operator(request, self.admin_site)
+            if prompt is not None:
+                return prompt
             team_id = request.POST.get("team")
             try:
-                result = execute_command(organizer_input(request.POST, permissions), permissions, request.user.get_username(), actor_id=request.user.pk)
+                result = execute_command(organizer_input(request.POST, permissions), permissions, request.user.get_username(), operator_name=operator_from_request(request), actor_id=request.user.pk)
                 team_id = result.team_id
                 messages.success(request, result.message)
             except IntegrityError:
@@ -145,11 +185,10 @@ class TeamAdmin(admin.ModelAdmin):
         stats = registration_stats(all_teams)
         teams, query, mode, selected = filter_registrations(all_teams, request.GET)
         if request.GET.get("export") == "csv":
+            # Downloads require a named, CSRF-protected POST; old links cannot bypass it.
             if not self.has_export_permission(request):
                 raise PermissionDenied
-            response = registrations_csv(teams)
-            record_export(teams, actor=request.user.get_username(), actor_id=request.user.pk, channel="operations")
-            return response
+            messages.info(request, "استخدم زر تصدير CSV وأدخل اسمك قبل التنزيل.")
         page = Paginator(teams.order_by("-created_at", "-pk").prefetch_related("members"), 25).get_page(request.GET.get("page"))
         individuals = list(available_individuals(all_teams)) if permissions.can_assign else []
         context = {**self.admin_site.each_context(request), "title": "MINDCLASH Operations", "opts": self.model._meta,
@@ -163,12 +202,12 @@ class TeamAdmin(admin.ModelAdmin):
     @admin.action(description="Reject selected registrations", permissions=["change"])
     def reject(self, request, queryset):
         change_team_statuses(list(queryset.values_list("pk", flat=True)), Team.Status.REJECTED,
-                             actor=request.user.get_username(), actor_id=request.user.pk)
+                             actor=request.user.get_username(), operator_name=operator_from_request(request), actor_id=request.user.pk)
 
     @admin.action(description="Export selected teams and members to CSV", permissions=["export"])
     def export_csv(self, request, queryset):
         response = registrations_csv(queryset)
-        record_export(queryset, actor=request.user.get_username(), actor_id=request.user.pk)
+        record_export(queryset, actor=request.user.get_username(), operator_name=operator_from_request(request), actor_id=request.user.pk)
         return response
 
     def has_export_permission(self, request):
@@ -179,14 +218,14 @@ class TeamAdmin(admin.ModelAdmin):
 class AuditEventAdmin(admin.ModelAdmin):
     """View-only audit browser: even a superuser cannot edit or delete through admin."""
 
-    list_display = ("created_at", "action", "actor", "team_id", "member_id", "channel", "changed")
+    list_display = ("created_at", "action", "reported_operator", "actor", "team_id", "member_id", "channel", "changed")
     list_filter = ("action", "channel", "changed", "created_at")
-    search_fields = ("actor", "=actor_id", "=team_id", "=member_id")
+    search_fields = ("operator_name", "actor", "=actor_id", "=team_id", "=member_id")
     date_hierarchy = "created_at"
     ordering = ("-created_at", "-pk")
     list_per_page = 50
     actions = None
-    fields = ("created_at", "action", "actor", "actor_id", "team_id", "member_id", "channel",
+    fields = ("created_at", "action", "reported_operator", "actor", "actor_id", "team_id", "member_id", "channel",
               "changed", "before_snapshot", "after_snapshot")
     readonly_fields = fields
 
@@ -198,6 +237,10 @@ class AuditEventAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+    @admin.display(description="اسم المنظم (مدخل يدوياً)", ordering="operator_name")
+    def reported_operator(self, obj):
+        return obj.operator_name or "— (لم يُسجّل الاسم)"
 
     @admin.display(description="Before")
     def before_snapshot(self, obj):

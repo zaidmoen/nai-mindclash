@@ -7,6 +7,7 @@ from django.db import transaction
 
 from ..domain import RuleViolation
 from ..models import Team
+from ..operator_identity import validate_operator_name
 from . import payments, roster
 from .audit import append_event, snapshot_teams
 
@@ -118,9 +119,10 @@ def authorized_command(action, permissions):
 
 
 @transaction.atomic
-def execute_command(data: OrganizerInput, permissions: OrganizerPermissions, actor: str, *, actor_id="", channel="operations"):
+def execute_command(data: OrganizerInput, permissions: OrganizerPermissions, actor: str, *, operator_name: str, actor_id="", channel="operations"):
     action = data.action
     command = authorized_command(action, permissions)
+    operator_name = validate_operator_name(operator_name)
     team_id = positive_id(data.team)
     source_ids = source_ids_for(action, data)
     if action == "form_team" and len(source_ids) != 3:
@@ -140,7 +142,7 @@ def execute_command(data: OrganizerInput, permissions: OrganizerPermissions, act
     if team.name_key.startswith(Team.ASSIGNED_PREFIX):
         raise RuleViolation("This individual registration has already been assigned.")
     before = snapshot_teams(ids)
-    result = command.handler(team, [locked[pk] for pk in source_ids], data, actor)
+    result = command.handler(team, [locked[pk] for pk in source_ids], data, operator_name)
     after = snapshot_teams([*ids, result.team_id])
     member_id = positive_id(data.member) if action in ("pay_member", "unpay_member") else None
     if action == "add_member":
@@ -149,6 +151,6 @@ def execute_command(data: OrganizerInput, permissions: OrganizerPermissions, act
         member_id = added[0] if len(added) == 1 else None
     if action == "assign_individual":
         member_id = before[str(source_ids[0])]["members"][0]["id"]
-    append_event(action=action, actor=actor, actor_id=actor_id, channel=channel,
+    append_event(action=action, actor=actor, operator_name=operator_name, actor_id=actor_id, channel=channel,
                  team_id=result.team_id, member_id=member_id, before=before, after=after)
     return result

@@ -352,3 +352,9 @@ footer{font-size:10px}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
+
+/* Shared-account operator confirmation */
+.operator-dialog{direction:rtl;width:min(440px,calc(100vw - 32px));padding:24px;color:#f6efff;background:#1b132d;border:1px solid #a478cb;border-radius:17px;box-shadow:0 24px 100px #0009}
+.operator-dialog::backdrop{background:#080611b8;backdrop-filter:blur(5px)}
+.operator-dialog-header{display:flex;align-items:center;gap:12px;margin-bottom:22px}.operator-icon{display:grid;place-items:center;width:46px;height:46px;background:#50346c;border-radius:12px;color:#e2baff}.operator-icon .icon{width:25px;height:25px}.operator-dialog h2{font-size:20px;margin:0 0 5px}.operator-dialog p{font-size:13px;color:#c4b4d6;margin:0;line-height:1.7}
+.operator-dialog label{display:block;font-size:14px;font-weight:700;margin-bottom:8px}.operator-dialog label span{color:#e2baff}.operator-dialog input{box-sizing:border-box;width:100%;padding:12px;border:1px solid #8c69aa;border-radius:9px;background:#110d20;color:#fff;font:inherit;font-size:16px}.operator-dialog input:focus{outline:2px solid #d3a4ff;outline-offset:2px}.operator-dialog .operator-hint{margin-top:10px}.operator-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}.operator-dialog-actions .btn{min-width:90px}
