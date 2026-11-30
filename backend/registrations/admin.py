@@ -87,10 +87,17 @@ class TeamAdmin(admin.ModelAdmin):
         return super().changeform_view(request, object_id, form_url, extra_context)
 
     def changelist_view(self, request, extra_context=None):
-        if request.method == "POST" and request.POST.get("action"):
-            # The stock bulk-delete action has its own confirmation screen.
-            # Require the name on the final confirmation, not the initial selection.
-            if request.POST.get("action") != "delete_selected" or request.POST.get("post") == "yes":
+        if request.method == "POST":
+            # Django renders an action selector at the top and optionally at the
+            # bottom. Follow the submitted index rather than the last value.
+            actions = request.POST.getlist("action")
+            try:
+                index = int(request.POST.get("index", "0"))
+                action = actions[index] if 0 <= index < len(actions) else ""
+            except (ValueError, TypeError):
+                action = ""
+            # The stock bulk-delete action asks for confirmation before mutation.
+            if action != "delete_selected" or request.POST.get("post") == "yes":
                 prompt = require_operator(request, self.admin_site)
                 if prompt is not None:
                     return prompt
